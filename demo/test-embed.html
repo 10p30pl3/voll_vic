@@ -344,24 +344,19 @@
       <div class="header-inner">
         <span class="logo">
           <span class="logo-badge">V</span>
-          <span>Voll Solutions · Widget Vic (Teste & Referência)</span>
+          <span>Voll Solutions · Vic</span>
         </span>
         <span style="font-size: 13px; color: var(--muted)">vollsolutions.com.br</span>
       </div>
     </header>
 
     <main>
-      <!-- 1. TESTE INTERATIVO -->
+      <!-- 1. CONTROLES -->
       <section class="card">
-        <h1>Teste ao vivo do Widget (Vic · SDR da Voll)</h1>
-        <p>
-          O widget flutuante no canto inferior direito já está ativo nesta página com
-          <strong>Falar (WebRTC STS)</strong>, <strong>WhatsApp</strong> e
-          <strong>Agendar reunião</strong>. Troque o provedor abaixo para testar:
-        </p>
+        <h1>Vic · SDR da Voll</h1>
 
         <div class="controls">
-          <select id="providerSelect" title="Provedor STS">
+          <select id="providerSelect" title="Provedor">
             <option value="openai">OpenAI Realtime</option>
             <option value="elevenlabs">ElevenLabs</option>
             <option value="inworld">Inworld AI</option>
@@ -374,7 +369,7 @@
           <input
             id="agentIdInput"
             type="text"
-            placeholder="ElevenLabs Agent ID (opcional)"
+            placeholder="Agent ID (opcional)"
             style="display: none"
           />
 
@@ -385,30 +380,18 @@
             placeholder="WhatsApp (DDI+DDD+Número)"
           />
 
-          <button type="button" class="btn" id="applyBtn">Aplicar no Widget</button>
+          <button type="button" class="btn" id="applyBtn">Aplicar</button>
         </div>
 
-        <p style="margin: 10px 0 0; font-size: 12.5px">
-          Troque provedor, modelo ou voz acima e clique em <strong>Aplicar no Widget</strong> —
-          vale imediatamente para a próxima chamada sem precisar alterar nada na Vercel.
-        </p>
-
         <div class="status-strip" id="statusStrip">
-          <span class="chip">Verificando status do backend...</span>
+          <span class="chip">Carregando...</span>
         </div>
       </section>
 
-      <!-- 1.5 PROMPT DA VIC (SDR) -->
+      <!-- 1.5 PROMPT DA VIC -->
       <section class="card">
         <div class="code-head" style="margin-top: 0">
-          <div>
-            <h2>Prompt da Vic (SDR em tempo real)</h2>
-            <p style="margin-bottom: 0">
-              Salve alterações diretamente no <strong>Vercel Blob (<code>voll-vic-blob</code>)</strong>
-              para atualizar a Vic para todos os visitantes sem fazer redeploy, ou teste antes sem
-              salvar.
-            </p>
-          </div>
+          <h2>Prompt da Vic</h2>
           <span class="chip" id="promptSourceChip">Carregando...</span>
         </div>
         <textarea
@@ -420,33 +403,27 @@
           <input
             id="adminPasswordInput"
             type="password"
-            placeholder="Senha ADMIN_PASSWORD"
-            style="max-width: 210px; display: none"
+            placeholder="Senha"
+            style="max-width: 190px; display: none"
           />
-          <button type="button" class="btn" id="saveBlobBtn">Salvar no Vercel Blob</button>
-          <button type="button" class="btn btn-outline" id="applyPromptBtn">Testar sem salvar</button>
+          <button type="button" class="btn" id="saveBlobBtn">Salvar</button>
+          <button type="button" class="btn btn-outline" id="applyPromptBtn">Testar</button>
           <button type="button" class="btn btn-outline" id="copyPromptBtn">Copiar</button>
-          <button type="button" class="btn btn-outline" id="resetPromptBtn">Restaurar padrão</button>
+          <button type="button" class="btn btn-outline" id="resetPromptBtn">Restaurar</button>
           <select id="historySelect" style="display: none" title="Histórico de versões"></select>
         </div>
         <p id="promptFeedback" style="margin: 8px 0 0; font-size: 12.5px; display: none"></p>
       </section>
 
-      <!-- 2. VARIÁVEIS DE AMBIENTE (VERCEL / BACKEND) -->
+      <!-- 2. VARIÁVEIS DE AMBIENTE -->
       <details class="card">
         <summary>
           <div class="summary-left">
-            <h2>1. Variáveis de Ambiente na Vercel (Backend)</h2>
-            <span>Configurações técnicas avançadas · OpenAI Realtime, ElevenLabs e Inworld AI</span>
+            <h2>1. Variáveis de Ambiente</h2>
           </div>
           <span class="summary-chevron" aria-hidden="true"></span>
         </summary>
         <div class="accordion-body">
-          <p style="margin-top: 16px">
-            Configure em <strong>Vercel → Settings → Environment Variables</strong> (depois clique em
-            <strong>Redeploy</strong>). Você só precisa preencher as chaves do(s) provedor(es) que for
-            utilizar.
-          </p>
 
         <h3>Configurações Gerais</h3>
         <div class="table-wrap">
@@ -653,20 +630,15 @@ INWORLD_PROMPT=</pre>
         </div>
       </details>
 
-      <!-- 3. ATRIBUTOS HTML DO WIDGET (FRONTEND) -->
+      <!-- 3. ATRIBUTOS HTML DO WIDGET -->
       <details class="card">
         <summary>
           <div class="summary-left">
-            <h2>2. Atributos da tag <code>&lt;script&gt;</code> no <code>vollsolutions.com.br</code></h2>
-            <span>Configurações técnicas avançadas · Todos os parâmetros <code>data-*</code> e snippet de embed</span>
+            <h2>2. Integração HTML (<code>&lt;script&gt;</code>)</h2>
           </div>
           <span class="summary-chevron" aria-hidden="true"></span>
         </summary>
         <div class="accordion-body">
-          <p style="margin-top: 16px">
-            Todos os parâmetros abaixo podem ser passados direto como <code>data-*</code> na tag
-            <code>&lt;script&gt;</code> (ou no elemento <code>&lt;voll-voice-widget&gt;</code>).
-          </p>
 
         <div class="table-wrap">
           <table>
@@ -1004,20 +976,20 @@ INWORLD_PROMPT=</pre>
               })
             : '';
           promptSourceChip.className = 'chip ok';
-          promptSourceChip.textContent = `Vercel Blob · v${data.version || 1}${dt ? ` (${dt})` : ''}`;
+          promptSourceChip.textContent = `v${data.version || 1}${dt ? ` · ${dt}` : ''}`;
         } else if (data.blobConfigured) {
           promptSourceChip.className = 'chip ok';
-          promptSourceChip.textContent = 'Vercel Blob pronto · usando padrão';
+          promptSourceChip.textContent = 'Padrão';
         } else {
           promptSourceChip.className = 'chip';
-          promptSourceChip.textContent = 'Padrão do servidor (Blob não conectado)';
+          promptSourceChip.textContent = 'Padrão';
         }
 
         promptHistory = Array.isArray(data.history) ? data.history : [];
         if (promptHistory.length > 0) {
           historySelect.style.display = '';
           historySelect.innerHTML =
-            '<option value="">Histórico de versões...</option>' +
+            '<option value="">Histórico...</option>' +
             promptHistory
               .map((h, i) => {
                 const when = h.updatedAt
@@ -1028,7 +1000,7 @@ INWORLD_PROMPT=</pre>
                       minute: '2-digit',
                     })
                   : '';
-                return `<option value="${i}">Versão v${h.version} ${when ? `(${when})` : ''}</option>`;
+                return `<option value="${i}">v${h.version}${when ? ` (${when})` : ''}</option>`;
               })
               .join('');
         } else {
@@ -1040,7 +1012,7 @@ INWORLD_PROMPT=</pre>
         .then((r) => r.json())
         .then(renderPromptMeta)
         .catch(() => {
-          promptSourceChip.textContent = 'Erro ao carregar prompt';
+          promptSourceChip.textContent = 'Indisponível';
         });
 
       historySelect.addEventListener('change', () => {
@@ -1049,7 +1021,7 @@ INWORLD_PROMPT=</pre>
         const item = promptHistory[Number(idx)];
         if (item?.prompt) {
           vicPromptBox.value = item.prompt;
-          showPromptFeedback(`Versão v${item.version} carregada no editor. Clique em "Salvar no Vercel Blob" para ativá-la.`);
+          showPromptFeedback(`v${item.version} carregada. Clique em Salvar para ativar.`);
         }
       });
 
@@ -1068,23 +1040,22 @@ INWORLD_PROMPT=</pre>
           });
           const data = await res.json();
           if (!res.ok) {
-            showPromptFeedback(data.error || 'Erro ao salvar no Vercel Blob.', true);
+            showPromptFeedback(data.error || 'Erro ao salvar.', true);
             return;
           }
           renderPromptMeta(data);
-          // Clear local test override so widget uses the freshly saved Blob prompt
           document.querySelector('voll-voice-widget')?.removeAttribute('instructions');
-          showPromptFeedback(`Prompt salvo no Vercel Blob (v${data.version})! Já está ativo para todas as próximas chamadas.`);
+          showPromptFeedback(`Salvo (v${data.version}).`);
         } catch (err) {
-          showPromptFeedback('Falha de rede ao salvar no Vercel Blob.', true);
+          showPromptFeedback('Falha de rede ao salvar.', true);
         } finally {
           saveBlobBtn.disabled = false;
-          saveBlobBtn.textContent = 'Salvar no Vercel Blob';
+          saveBlobBtn.textContent = 'Salvar';
         }
       });
 
       resetPromptBtn.addEventListener('click', async () => {
-        if (!confirm('Restaurar o prompt padrão da Vic no Vercel Blob?')) return;
+        if (!confirm('Restaurar o prompt padrão da Vic?')) return;
         const headers = { 'Content-Type': 'application/json' };
         if (adminPasswordInput.value.trim()) {
           headers['X-Admin-Password'] = adminPasswordInput.value.trim();
@@ -1096,19 +1067,19 @@ INWORLD_PROMPT=</pre>
         });
         const data = await res.json();
         if (!res.ok) {
-          showPromptFeedback(data.error || 'Erro ao restaurar prompt.', true);
+          showPromptFeedback(data.error || 'Erro ao restaurar.', true);
           return;
         }
         renderPromptMeta(data);
         document.querySelector('voll-voice-widget')?.removeAttribute('instructions');
-        showPromptFeedback(`Prompt padrão restaurado no Vercel Blob (v${data.version}).`);
+        showPromptFeedback(`Padrão restaurado (v${data.version}).`);
       });
 
       applyPromptBtn.addEventListener('click', () => {
         const widget = document.querySelector('voll-voice-widget');
         if (!widget) return;
         widget.setAttribute('instructions', vicPromptBox.value.trim());
-        showPromptFeedback('Prompt aplicado apenas para seu teste atual. Clique em Falar no widget.');
+        showPromptFeedback('Aplicado para a próxima chamada.');
       });
 
       copyPromptBtn.addEventListener('click', async () => {
