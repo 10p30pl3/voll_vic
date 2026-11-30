@@ -4,6 +4,8 @@ export type ConnectionState = 'idle' | 'connecting' | 'connected' | 'error';
 
 export type VoiceMode = 'idle' | 'listening' | 'speaking' | 'thinking';
 
+export type WidgetView = 'launcher' | 'voice' | 'whatsapp' | 'schedule';
+
 export interface TranscriptItem {
   id: string;
   role: 'user' | 'assistant' | 'system';
@@ -12,16 +14,27 @@ export interface TranscriptItem {
   timestamp: number;
 }
 
+export interface LeadData {
+  name: string;
+  email: string;
+  company: string;
+  phone: string;
+}
+
 export interface WidgetConfig {
   apiBase: string;
   provider: ProviderId;
   title: string;
   subtitle: string;
+  callButtonLabel: string;
   greeting: string;
   position: 'bottom-right' | 'bottom-left';
   offsetBottom: number;
   offsetSide: number;
   accentColor: string;
+  logoUrl?: string;
+  whatsappNumber: string;
+  scheduleWebhookUrl?: string;
   agentId?: string;
   voice?: string;
   model?: string;

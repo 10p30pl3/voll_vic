@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Voll Solutions · Widget de Contato por Voz (STS WebRTC)</title>
+    <title>Voll Solutions · Widget de Contato (Voz, WhatsApp e Agendamento)</title>
     <meta
       name="description"
-      content="Sandbox de integração do widget de contato por voz em tempo real da Voll Solutions com OpenAI Realtime, ElevenLabs e Inworld AI."
+      content="Sandbox de integração do widget de contato da Voll Solutions com voz WebRTC STS (OpenAI Realtime, ElevenLabs, Inworld AI), WhatsApp e agendamento."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -16,15 +16,13 @@
     />
     <style>
       :root {
-        --bg: #f8fafc;
+        --bg: #faf9f7;
         --surface: #ffffff;
-        --border: #e2e8f0;
-        --text: #0f172a;
-        --muted: #64748b;
-        --accent: #0b63f6;
-        --accent-soft: #eff6ff;
-        --success: #16a34a;
-        --warn: #d97706;
+        --border: #e6e2dc;
+        --text: #111827;
+        --muted: #57534e;
+        --accent: #e6274e;
+        --accent-soft: #fff1f4;
       }
 
       * {
@@ -59,20 +57,21 @@
         align-items: center;
         gap: 10px;
         font-weight: 800;
-        font-size: 16px;
+        font-size: 17px;
         letter-spacing: -0.02em;
       }
 
       .brand-mark {
-        width: 32px;
-        height: 32px;
-        border-radius: 9px;
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
         background: var(--accent);
         color: #ffffff;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 15px;
+        font-size: 16px;
+        font-weight: 800;
       }
 
       .site-tag {
@@ -88,11 +87,11 @@
       .container {
         max-width: 1080px;
         margin: 0 auto;
-        padding: 40px 24px 120px;
+        padding: 36px 24px 180px;
       }
 
       .hero {
-        margin-bottom: 32px;
+        margin-bottom: 28px;
       }
 
       .hero h1 {
@@ -104,7 +103,7 @@
 
       .hero p {
         margin: 0;
-        max-width: 680px;
+        max-width: 700px;
         color: var(--muted);
         font-size: 15.5px;
       }
@@ -119,9 +118,9 @@
       .card {
         background: var(--surface);
         border: 1px solid var(--border);
-        border-radius: 16px;
+        border-radius: 18px;
         padding: 24px;
-        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
       }
 
       .card h2 {
@@ -137,15 +136,14 @@
       }
 
       .field {
-        margin-bottom: 16px;
+        margin-bottom: 14px;
       }
 
       .field label {
         display: block;
         font-size: 12.5px;
         font-weight: 700;
-        margin-bottom: 6px;
-        color: var(--text);
+        margin-bottom: 5px;
       }
 
       .field select,
@@ -154,7 +152,7 @@
         height: 40px;
         padding: 0 12px;
         border-radius: 10px;
-        border: 1px solid var(--border);
+        border: 1px solid #cbd5e1;
         background: var(--surface);
         font-family: inherit;
         font-size: 13.5px;
@@ -174,14 +172,13 @@
       }
 
       .provider-pill {
-        border: 1px solid var(--border);
-        border-radius: 11px;
+        border: 1.5px solid var(--border);
+        border-radius: 12px;
         padding: 10px 12px;
         background: var(--surface);
         cursor: pointer;
         text-align: left;
         font-family: inherit;
-        transition: border-color 140ms ease, background-color 140ms ease;
       }
 
       .provider-pill.active {
@@ -196,7 +193,6 @@
         gap: 6px;
         font-size: 13px;
         font-weight: 700;
-        color: var(--text);
       }
 
       .provider-pill-sub {
@@ -221,13 +217,12 @@
       }
 
       .code-box {
-        position: relative;
-        background: #0f172a;
-        color: #e2e8f0;
+        background: #111827;
+        color: #f3f4f6;
         border-radius: 12px;
         padding: 16px;
         font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-        font-size: 12.5px;
+        font-size: 12px;
         line-height: 1.55;
         overflow-x: auto;
         white-space: pre;
@@ -235,20 +230,21 @@
 
       .btn-row {
         display: flex;
-        gap: 10px;
+        flex-wrap: wrap;
+        gap: 8px;
         margin-top: 14px;
       }
 
       .btn {
         height: 40px;
-        padding: 0 16px;
+        padding: 0 15px;
         border-radius: 10px;
         border: 1px solid var(--border);
         background: var(--surface);
         color: var(--text);
         font-family: inherit;
         font-size: 13px;
-        font-weight: 600;
+        font-weight: 700;
         cursor: pointer;
       }
 
@@ -256,21 +252,6 @@
         background: var(--accent);
         border-color: var(--accent);
         color: #ffffff;
-      }
-
-      .steps {
-        margin: 18px 0 0;
-        padding-left: 18px;
-        font-size: 13.5px;
-        color: var(--muted);
-      }
-
-      .steps li {
-        margin-bottom: 8px;
-      }
-
-      .steps strong {
-        color: var(--text);
       }
 
       @media (max-width: 820px) {
@@ -285,7 +266,7 @@
       <div class="topbar-inner">
         <div class="brand">
           <span class="brand-mark">V</span>
-          <span>Voll Solutions · Voice Widget</span>
+          <span>Voll Solutions · Widget de Contato</span>
         </div>
         <span class="site-tag">vollsolutions.com.br</span>
       </div>
@@ -293,30 +274,30 @@
 
     <main class="container">
       <section class="hero">
-        <h1>Widget de Contato por Voz · WebRTC Nativo</h1>
+        <h1>Voz em Tempo Real + WhatsApp + Agendamento</h1>
         <p>
-          Integre atendimento por voz em tempo real (STS) direto no navegador em
-          <strong>vollsolutions.com.br</strong> com uma única tag <code>&lt;script&gt;</code>
-          (ou Google Tag Manager), usando Shadow DOM isolado e troca de token efêmero via backend.
+          Personalize o widget oficial com as cores e o mascote da <strong>Voll Solutions</strong>,
+          teste todas as telas no canto inferior direito e copie o snippet pronto para
+          <code>vollsolutions.com.br</code>.
         </p>
       </section>
 
       <div class="grid">
         <section class="card">
-          <h2>1. Escolha o provedor STS e personalize</h2>
+          <h2>1. Configuração do Widget</h2>
           <p class="card-desc">
-            As alterações abaixo atualizam o widget flutuante nesta página em tempo real.
+            Altere o provedor STS, número de WhatsApp e aparência em tempo real.
           </p>
 
           <div class="field">
-            <label>Provedor Speech-to-Speech (WebRTC)</label>
+            <label>Provedor de Voz (WebRTC STS)</label>
             <div class="provider-pills" id="providerPills">
               <button type="button" class="provider-pill active" data-provider="demo">
                 <span class="provider-pill-top">
                   <span>Modo Demo</span>
                   <span class="status-badge ready">Pronto</span>
                 </span>
-                <span class="provider-pill-sub">Simulação local sem API key</span>
+                <span class="provider-pill-sub">Simulação sem API key</span>
               </button>
               <button type="button" class="provider-pill" data-provider="openai">
                 <span class="provider-pill-top">
@@ -344,16 +325,20 @@
 
           <div class="field-row">
             <div class="field">
-              <label for="cfgTitle">Título do botão / janela</label>
-              <input id="cfgTitle" type="text" value="Fale com a Viny" />
+              <label for="cfgTitle">Nome do Agente</label>
+              <input id="cfgTitle" type="text" value="Viny · IA de Voz" />
             </div>
             <div class="field">
-              <label for="cfgColor">Cor principal (Voll)</label>
-              <input id="cfgColor" type="color" value="#0b63f6" />
+              <label for="cfgWhatsapp">WhatsApp da Voll (DDI+DDD+Número)</label>
+              <input id="cfgWhatsapp" type="text" value="551152823865" />
             </div>
           </div>
 
           <div class="field-row">
+            <div class="field">
+              <label for="cfgColor">Cor principal (Voll)</label>
+              <input id="cfgColor" type="color" value="#e6274e" />
+            </div>
             <div class="field">
               <label for="cfgPosition">Posição na tela</label>
               <select id="cfgPosition">
@@ -361,97 +346,69 @@
                 <option value="bottom-left">Inferior esquerdo</option>
               </select>
             </div>
-            <div class="field">
-              <label for="cfgOffsetBottom">Margem inferior (px)</label>
-              <input id="cfgOffsetBottom" type="number" min="12" max="200" value="24" />
-            </div>
           </div>
 
           <div class="field">
-            <label for="cfgApiBase">URL do backend em produção (para o snippet)</label>
-            <input
-              id="cfgApiBase"
-              type="url"
-              value="https://voice-widget.vollsolutions.com.br"
-            />
+            <label for="cfgApiBase">URL em produção (Vercel)</label>
+            <input id="cfgApiBase" type="url" value="https://voll-vic.vercel.app" />
           </div>
         </section>
 
         <section class="card">
-          <h2>2. Cole no vollsolutions.com.br</h2>
+          <h2>2. Snippet pronto para vollsolutions.com.br</h2>
           <p class="card-desc">
-            Forma mais fácil de integrar: adicione esta tag antes de <code>&lt;/body&gt;</code>
-            no site ou crie uma tag HTML Personalizada no Google Tag Manager.
+            Cole antes de <code>&lt;/body&gt;</code> ou adicione via Google Tag Manager.
           </p>
 
           <div class="code-box" id="snippetBox"></div>
 
           <div class="btn-row">
             <button type="button" class="btn btn-primary" id="copyBtn">Copiar snippet</button>
-            <button type="button" class="btn" id="openWidgetBtn">Abrir widget agora</button>
+            <button type="button" class="btn" id="openWaBtn">Ver tela WhatsApp</button>
+            <button type="button" class="btn" id="openScheduleBtn">Ver tela Agendar</button>
           </div>
-
-          <ol class="steps">
-            <li>
-              <strong>Sem conflito com o WhatsApp atual:</strong> se já existe um botão flutuante no
-              canto inferior direito, ajuste a margem inferior para <code>92</code> px ou use
-              <code>bottom-left</code>.
-            </li>
-            <li>
-              <strong>Zero exposição de credenciais:</strong> o navegador pede apenas um token
-              efêmero ao seu backend e negocia o WebRTC direto com o provedor STS.
-            </li>
-            <li>
-              <strong>Shadow DOM isolado:</strong> os estilos do widget não afetam nem são afetados
-              pelo CSS do <code>vollsolutions.com.br</code>.
-            </li>
-          </ol>
         </section>
       </div>
     </main>
 
-    <!-- Carrega o widget compilado sem auto-mount para controlarmos a instância no sandbox -->
     <script src="/widget/voll-voice-widget.js" data-auto-mount="false"></script>
     <voll-voice-widget
       id="liveWidget"
       provider="demo"
-      title="Fale com a Viny"
-      subtitle="IA de Voz · Voll Solutions"
+      title="Viny · IA de Voz"
+      subtitle="SDR da Voll Solutions"
+      whatsapp-number="551152823865"
       position="bottom-right"
       offset-bottom="24"
-      accent-color="#0b63f6"
+      accent-color="#e6274e"
     ></voll-voice-widget>
 
     <script>
       const widget = document.getElementById('liveWidget');
       const snippetBox = document.getElementById('snippetBox');
       const cfgTitle = document.getElementById('cfgTitle');
+      const cfgWhatsapp = document.getElementById('cfgWhatsapp');
       const cfgColor = document.getElementById('cfgColor');
       const cfgPosition = document.getElementById('cfgPosition');
-      const cfgOffsetBottom = document.getElementById('cfgOffsetBottom');
       const cfgApiBase = document.getElementById('cfgApiBase');
       const copyBtn = document.getElementById('copyBtn');
-      const openWidgetBtn = document.getElementById('openWidgetBtn');
       const pills = Array.from(document.querySelectorAll('.provider-pill'));
 
       let selectedProvider = 'demo';
 
-      function updateWidgetAndSnippet() {
-        const title = cfgTitle.value.trim() || 'Fale com a Viny';
-        const accent = cfgColor.value || '#0b63f6';
+      function sync() {
+        const title = cfgTitle.value.trim() || 'Viny · IA de Voz';
+        const wa = cfgWhatsapp.value.replace(/\D/g, '');
+        const accent = cfgColor.value || '#e6274e';
         const position = cfgPosition.value;
-        const offsetBottom = cfgOffsetBottom.value || '24';
-        const prodBase = (cfgApiBase.value || 'https://voice-widget.vollsolutions.com.br').replace(
-          /\/+$/,
-          ''
-        );
+        const prodBase = (cfgApiBase.value || 'https://voll-vic.vercel.app').replace(/\/+$/, '');
 
         widget.setAttribute('api-base', window.location.origin);
         widget.setAttribute('provider', selectedProvider);
         widget.setAttribute('title', title);
+        widget.setAttribute('whatsapp-number', wa);
         widget.setAttribute('accent-color', accent);
         widget.setAttribute('position', position);
-        widget.setAttribute('offset-bottom', offsetBottom);
 
         const embedProvider = selectedProvider === 'demo' ? 'openai' : selectedProvider;
         snippetBox.textContent =
@@ -460,9 +417,9 @@
           `  data-api-base="${prodBase}"\n` +
           `  data-provider="${embedProvider}"\n` +
           `  data-title="${title}"\n` +
-          `  data-subtitle="IA de Voz · Voll Solutions"\n` +
+          `  data-subtitle="SDR da Voll Solutions"\n` +
+          `  data-whatsapp-number="${wa}"\n` +
           `  data-position="${position}"\n` +
-          `  data-offset-bottom="${offsetBottom}"\n` +
           `  data-accent-color="${accent}"\n` +
           `  defer\n` +
           `><\/script>`;
@@ -473,39 +430,36 @@
           pills.forEach((p) => p.classList.remove('active'));
           pill.classList.add('active');
           selectedProvider = pill.dataset.provider;
-          updateWidgetAndSnippet();
+          sync();
         });
       });
 
-      [cfgTitle, cfgColor, cfgPosition, cfgOffsetBottom, cfgApiBase].forEach((input) => {
-        input.addEventListener('input', updateWidgetAndSnippet);
-        input.addEventListener('change', updateWidgetAndSnippet);
+      [cfgTitle, cfgWhatsapp, cfgColor, cfgPosition, cfgApiBase].forEach((el) => {
+        el.addEventListener('input', sync);
+        el.addEventListener('change', sync);
       });
 
       copyBtn.addEventListener('click', async () => {
         await navigator.clipboard.writeText(snippetBox.textContent);
         const prev = copyBtn.textContent;
-        copyBtn.textContent = 'Snippet copiado!';
+        copyBtn.textContent = 'Copiado!';
         setTimeout(() => {
           copyBtn.textContent = prev;
         }, 1800);
       });
 
-      openWidgetBtn.addEventListener('click', () => {
-        if (typeof widget.open === 'function') {
-          widget.open();
-        }
-      });
+      document.getElementById('openWaBtn').addEventListener('click', () => widget.open('whatsapp'));
+      document
+        .getElementById('openScheduleBtn')
+        .addEventListener('click', () => widget.open('schedule'));
 
-      // Check which providers have keys configured on the backend
       fetch('/api/sts/status')
         .then((r) => r.json())
         .then((data) => {
           const providers = data.providers || {};
           ['openai', 'elevenlabs', 'inworld'].forEach((id) => {
             const badge = document.getElementById(`badge-${id}`);
-            if (!badge) return;
-            if (providers[id]) {
+            if (badge && providers[id]) {
               badge.textContent = 'Configurado';
               badge.classList.add('ready');
             }
@@ -513,7 +467,7 @@
         })
         .catch(() => {});
 
-      updateWidgetAndSnippet();
+      sync();
     </script>
   </body>
 </html>

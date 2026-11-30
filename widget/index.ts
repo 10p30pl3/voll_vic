@@ -11,11 +11,15 @@ const SCRIPT_DATA_MAP: Record<string, string> = {
   provider: 'provider',
   title: 'title',
   subtitle: 'subtitle',
+  callButtonLabel: 'call-button-label',
   greeting: 'greeting',
   position: 'position',
   offsetBottom: 'offset-bottom',
   offsetSide: 'offset-side',
   accentColor: 'accent-color',
+  logoUrl: 'logo-url',
+  whatsappNumber: 'whatsapp-number',
+  scheduleWebhookUrl: 'schedule-webhook-url',
   agentId: 'agent-id',
   voice: 'voice',
   model: 'model',
@@ -23,7 +27,6 @@ const SCRIPT_DATA_MAP: Record<string, string> = {
 };
 
 function autoMountFromScript(): void {
-  // Find the <script> tag that loaded this bundle
   const currentScript =
     (document.currentScript as HTMLScriptElement | null) ||
     Array.from(document.querySelectorAll('script')).find((s) =>
@@ -38,7 +41,6 @@ function autoMountFromScript(): void {
     if (document.querySelector(TAG_NAME)) return;
     const el = document.createElement(TAG_NAME) as VollVoiceWidgetElement;
 
-    // Infer api-base from the script's own origin if not explicitly set
     if (!currentScript.dataset.apiBase && currentScript.src) {
       try {
         el.setAttribute('api-base', new URL(currentScript.src).origin);
@@ -49,7 +51,7 @@ function autoMountFromScript(): void {
 
     for (const [dataKey, attrName] of Object.entries(SCRIPT_DATA_MAP)) {
       const val = currentScript.dataset[dataKey];
-      if (val !== undefined && val !== '') {
+      if (val !== undefined) {
         el.setAttribute(attrName, val);
       }
     }

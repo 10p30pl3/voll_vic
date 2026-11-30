@@ -1,28 +1,81 @@
 import { WIDGET_STYLES } from './styles.js';
 import type {
   ConnectionState,
+  LeadData,
   ProviderId,
   STSProviderClient,
   TranscriptItem,
   VoiceMode,
   WidgetConfig,
+  WidgetView,
 } from './types.js';
 import { OpenAIRealtimeClient } from './providers/openai.js';
 import { ElevenLabsClient } from './providers/elevenlabs.js';
 import { InworldRealtimeClient } from './providers/inworld.js';
 import { DemoRealtimeClient } from './providers/demo.js';
 
-const PROVIDER_LABELS: Record<ProviderId, string> = {
-  openai: 'OpenAI Realtime',
-  elevenlabs: 'ElevenLabs',
-  inworld: 'Inworld AI',
-  demo: 'Modo Demo',
-};
+const VOLL_ROBOT_SVG = `<svg width="34" height="34" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="32" cy="10" r="4" fill="#E6274E"/>
+  <rect x="30.5" y="13" width="3" height="5" rx="1.5" fill="#1E293B"/>
+  <rect x="10" y="25" width="6" height="14" rx="3" fill="#2563EB"/>
+  <rect x="48" y="25" width="6" height="14" rx="3" fill="#2563EB"/>
+  <rect x="15" y="18" width="34" height="28" rx="13" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.2"/>
+  <rect x="20" y="23" width="24" height="16" rx="8" fill="#0F172A"/>
+  <path d="M24.5 30.5C25.5 28.5 28.5 28.5 29.5 30.5" stroke="#38BDF8" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M34.5 30.5C35.5 28.5 38.5 28.5 39.5 30.5" stroke="#38BDF8" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M27.5 34.5C29.5 36.8 34.5 36.8 36.5 34.5" stroke="#38BDF8" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M22 52C22 48.5 26.5 47 32 47C37.5 47 42 48.5 42 52" fill="#1E3A8A"/>
+</svg>`;
 
-const MIC_ICON = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>`;
-const MIC_OFF_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="2" x2="22" y1="2" y2="22"/><path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2"/><path d="M5 10v2a7 7 0 0 0 12 5"/><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12"/><line x1="12" x2="12" y1="19" y2="22"/></svg>`;
-const PHONE_OFF_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/><line x1="22" x2="2" y1="2" y2="22"/></svg>`;
-const CLOSE_ICON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>`;
+const PHONE_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`;
+
+const PHONE_HANGUP_ICON = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08a.956.956 0 0 1-.29-.7c0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28a11.27 11.27 0 0 0-2.67-1.85.996.996 0 0 1-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg>`;
+
+const MIC_ICON = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>`;
+
+const MIC_OFF_ICON = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="2" x2="22" y1="2" y2="22"/><path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2"/><path d="M5 10v2a7 7 0 0 0 12 5"/><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12"/><line x1="12" x2="12" y1="19" y2="22"/></svg>`;
+
+const WHATSAPP_ICON = `<svg width="20" height="20" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="16" fill="#25D366"/><path d="M22.7 19.2c-.3-.2-2-.98-2.3-1.1-.3-.1-.52-.16-.74.16-.22.33-.86 1.1-1.05 1.32-.2.22-.39.25-.72.08-.33-.16-1.4-.52-2.66-1.65-.98-.88-1.65-1.96-1.84-2.29-.2-.33-.02-.5.14-.67.15-.15.33-.39.5-.58.16-.2.22-.33.33-.55.11-.22.05-.42-.03-.58-.08-.16-.74-1.78-1.02-2.44-.27-.64-.54-.56-.74-.57h-.63c-.22 0-.58.08-.88.41-.3.33-1.16 1.13-1.16 2.76s1.19 3.2 1.35 3.42c.16.22 2.34 3.57 5.66 5 .79.34 1.4.55 1.88.7.79.25 1.52.22 2.09.13.64-.1 1.96-.8 2.24-1.57.27-.77.27-1.43.19-1.57-.08-.14-.3-.22-.63-.39z" fill="#FFFFFF"/></svg>`;
+
+const WHATSAPP_WHITE_ICON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.77 13.97c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.66-.61-2.92-1.26-4.82-4.21-4.97-4.41-.14-.2-1.18-1.57-1.18-3 0-1.43.75-2.13 1.01-2.42.27-.29.58-.36.78-.36h.56c.18 0 .42-.07.66.5.24.58.83 2.03.9 2.18.07.14.12.31.02.5-.1.2-.15.31-.29.48-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.26 1.64 2.04 1.13 1.01 2.08 1.32 2.38 1.47.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.7.8 1.99.95.29.15.49.22.56.34.07.12.07.7-.17 1.38z"/></svg>`;
+
+const BACK_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>`;
+
+const CLOSE_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
+
+const MINIMIZE_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>`;
+
+interface DaySlot {
+  iso: string;
+  dayName: string;
+  dateLabel: string;
+}
+
+const TIME_SLOTS = ['09:30', '11:00', '14:00', '15:30', '17:00', '18:00'];
+
+function buildUpcomingBusinessDays(count = 9): DaySlot[] {
+  const days: DaySlot[] = [];
+  const weekNames = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+  const cursor = new Date();
+  let guard = 0;
+
+  while (days.length < count && guard < 30) {
+    guard += 1;
+    const dow = cursor.getDay();
+    if (dow !== 0 && dow !== 6) {
+      const dd = String(cursor.getDate()).padStart(2, '0');
+      const mm = String(cursor.getMonth() + 1).padStart(2, '0');
+      const yyyy = cursor.getFullYear();
+      days.push({
+        iso: `${yyyy}-${mm}-${dd}`,
+        dayName: weekNames[dow],
+        dateLabel: `${dd}/${mm}`,
+      });
+    }
+    cursor.setDate(cursor.getDate() + 1);
+  }
+  return days;
+}
 
 export class VollVoiceWidgetElement extends HTMLElement {
   static get observedAttributes(): string[] {
@@ -31,11 +84,15 @@ export class VollVoiceWidgetElement extends HTMLElement {
       'provider',
       'title',
       'subtitle',
+      'call-button-label',
       'greeting',
       'position',
       'offset-bottom',
       'offset-side',
       'accent-color',
+      'logo-url',
+      'whatsapp-number',
+      'schedule-webhook-url',
       'agent-id',
       'voice',
       'model',
@@ -44,7 +101,10 @@ export class VollVoiceWidgetElement extends HTMLElement {
   }
 
   private shadow: ShadowRoot;
-  private isOpen = false;
+  private rootEl!: HTMLDivElement;
+
+  private view: WidgetView = 'launcher';
+  private minimized = false;
   private connectionState: ConnectionState = 'idle';
   private voiceMode: VoiceMode = 'idle';
   private isMuted = false;
@@ -52,51 +112,50 @@ export class VollVoiceWidgetElement extends HTMLElement {
   private transcripts: TranscriptItem[] = [];
   private errorMessage = '';
   private callStartedAt: number | null = null;
+  private elapsedFormatted = '00:00';
   private timerInterval: ReturnType<typeof setInterval> | null = null;
 
-  // Waveform state
+  // Audio bar animation
   private audioLevel = 0;
-  private audioSource: 'input' | 'output' = 'input';
   private waveRafId: number | null = null;
   private wavePhase = 0;
 
-  // DOM refs
-  private panelEl!: HTMLDivElement;
-  private launcherEl!: HTMLButtonElement;
-  private launcherLabelEl!: HTMLSpanElement;
-  private titleEl!: HTMLHeadingElement;
-  private subtitleTextEl!: HTMLSpanElement;
-  private providerChipEl!: HTMLSpanElement;
-  private avatarStatusEl!: HTMLSpanElement;
-  private statusDotEl!: HTMLSpanElement;
-  private statusTextEl!: HTMLSpanElement;
-  private timerEl!: HTMLSpanElement;
-  private errorEl!: HTMLDivElement;
-  private transcriptEl!: HTMLDivElement;
-  private actionsEl!: HTMLDivElement;
-  private textFormEl!: HTMLFormElement;
-  private textInputEl!: HTMLInputElement;
-  private canvasEl!: HTMLCanvasElement;
+  // Shared lead form state + schedule picker state
+  private lead: LeadData = { name: '', email: '', company: '', phone: '' };
+  private days: DaySlot[] = buildUpcomingBusinessDays(9);
+  private dayPage = 0;
+  private selectedDayIso = '';
+  private timePage = 0;
+  private selectedTime = '14:00';
+  private scheduleConfirmed: { day: DaySlot; time: string } | null = null;
 
   constructor() {
     super();
     this.shadow = this.attachShadow({ mode: 'open' });
-    this.renderInitial();
+    this.selectedDayIso = this.days[0]?.iso || '';
+
+    const style = document.createElement('style');
+    style.textContent = WIDGET_STYLES;
+    this.rootEl = document.createElement('div');
+    this.rootEl.className = 'voll-root';
+    this.shadow.append(style, this.rootEl);
   }
 
   connectedCallback(): void {
-    this.applyConfigToDom();
-    this.startWaveLoop();
+    this.applyCssVars();
+    this.render();
+    this.startBarLoop();
   }
 
   disconnectedCallback(): void {
-    this.stopWaveLoop();
+    this.stopBarLoop();
     this.stopCallTimer();
     void this.client?.disconnect();
   }
 
   attributeChangedCallback(): void {
-    this.applyConfigToDom();
+    this.applyCssVars();
+    this.render();
   }
 
   public getConfig(): WidgetConfig {
@@ -109,18 +168,27 @@ export class VollVoiceWidgetElement extends HTMLElement {
     const position =
       this.getAttribute('position') === 'bottom-left' ? 'bottom-left' : 'bottom-right';
 
+    const title = this.getAttribute('title') || 'Viny · IA de Voz';
+    const rawWa = this.getAttribute('whatsapp-number');
+    // Default to Voll Solutions official number unless explicitly set to empty string
+    const whatsappNumber = rawWa === null ? '551152823865' : rawWa.replace(/\D/g, '');
+
     return {
       apiBase: (this.getAttribute('api-base') || window.location.origin).replace(/\/+$/, ''),
       provider,
-      title: this.getAttribute('title') || 'Fale com a Viny',
-      subtitle: this.getAttribute('subtitle') || 'IA de Voz · Voll Solutions',
+      title,
+      subtitle: this.getAttribute('subtitle') || 'SDR da Voll Solutions',
+      callButtonLabel: this.getAttribute('call-button-label') || `Falar com ${title}`,
       greeting:
         this.getAttribute('greeting') ||
         'Olá! Sou a Viny, assistente de voz da Voll Solutions. Como posso ajudar sua empresa hoje?',
       position,
       offsetBottom: Number(this.getAttribute('offset-bottom') || 24),
       offsetSide: Number(this.getAttribute('offset-side') || 24),
-      accentColor: this.getAttribute('accent-color') || '#0b63f6',
+      accentColor: this.getAttribute('accent-color') || '#e6274e',
+      logoUrl: this.getAttribute('logo-url') || undefined,
+      whatsappNumber,
+      scheduleWebhookUrl: this.getAttribute('schedule-webhook-url') || undefined,
       agentId: this.getAttribute('agent-id') || undefined,
       voice: this.getAttribute('voice') || undefined,
       model: this.getAttribute('model') || undefined,
@@ -128,23 +196,30 @@ export class VollVoiceWidgetElement extends HTMLElement {
     };
   }
 
-  public open(): void {
-    this.isOpen = true;
-    this.panelEl.classList.add('is-open');
-    this.launcherEl.setAttribute('aria-expanded', 'true');
+  public open(targetView?: WidgetView): void {
+    this.minimized = false;
+    if (targetView) {
+      this.view = targetView;
+    }
+    this.render();
   }
 
   public close(): void {
-    this.isOpen = false;
-    this.panelEl.classList.remove('is-open');
-    this.launcherEl.setAttribute('aria-expanded', 'false');
+    this.minimized = true;
+    this.render();
   }
 
   public async startCall(): Promise<void> {
-    if (this.connectionState === 'connecting' || this.connectionState === 'connected') return;
-    this.open();
-    this.setError('');
+    this.minimized = false;
+    this.view = 'voice';
+    if (this.connectionState === 'connecting' || this.connectionState === 'connected') {
+      this.render();
+      return;
+    }
+
+    this.errorMessage = '';
     this.isMuted = false;
+    this.render();
 
     const cfg = this.getConfig();
     const callbacks = {
@@ -155,21 +230,27 @@ export class VollVoiceWidgetElement extends HTMLElement {
         } else if (state === 'idle' || state === 'error') {
           this.stopCallTimer();
         }
-        this.syncStateUI();
+        this.render();
       },
       onModeChange: (mode: VoiceMode) => {
         this.voiceMode = mode;
-        this.syncStateUI();
+        this.updateStatusPillOnly();
       },
       onTranscript: (item: TranscriptItem) => {
-        this.upsertTranscript(item);
+        const idx = this.transcripts.findIndex((e) => e.id === item.id);
+        if (idx >= 0) {
+          this.transcripts[idx] = item;
+        } else {
+          this.transcripts.push(item);
+        }
+        this.updateTranscriptOnly();
       },
-      onAudioLevel: (level: number, source: 'input' | 'output') => {
+      onAudioLevel: (level: number) => {
         this.audioLevel = level;
-        this.audioSource = source;
       },
       onError: (msg: string) => {
-        this.setError(msg);
+        this.errorMessage = msg;
+        this.render();
       },
     };
 
@@ -202,258 +283,601 @@ export class VollVoiceWidgetElement extends HTMLElement {
     this.voiceMode = 'idle';
     this.isMuted = false;
     this.stopCallTimer();
-    this.syncStateUI();
+    this.view = 'launcher';
+    this.render();
   }
 
-  private renderInitial(): void {
-    const style = document.createElement('style');
-    style.textContent = WIDGET_STYLES;
-
-    const root = document.createElement('div');
-    root.className = 'voll-root';
-    root.innerHTML = `
-      <section class="voll-panel" role="dialog" aria-label="Assistente de voz Voll Solutions">
-        <header class="voll-header">
-          <div class="voll-header-left">
-            <div class="voll-avatar" aria-hidden="true">
-              V
-              <span class="voll-avatar-status"></span>
-            </div>
-            <div class="voll-title-group">
-              <h2 class="voll-title"></h2>
-              <p class="voll-subtitle">
-                <span class="voll-subtitle-text"></span>
-                <span class="voll-provider-chip"></span>
-              </p>
-            </div>
-          </div>
-          <button type="button" class="voll-icon-btn voll-close-btn" aria-label="Minimizar janela">
-            ${CLOSE_ICON}
-          </button>
-        </header>
-
-        <div class="voll-stage">
-          <canvas class="voll-wave-canvas" width="336" height="56"></canvas>
-          <div class="voll-stage-meta">
-            <span class="voll-status-label">
-              <span class="voll-status-dot"></span>
-              <span class="voll-status-text">Pronto para conversar</span>
-            </span>
-            <span class="voll-timer">00:00</span>
-          </div>
-        </div>
-
-        <div class="voll-error" role="alert"></div>
-
-        <div class="voll-transcript" aria-live="polite">
-          <div class="voll-empty">
-            <strong>Atendimento por voz em tempo real</strong>
-            Clique abaixo para conversar por áudio direto pelo navegador com nossa IA de voz.
-          </div>
-        </div>
-
-        <footer class="voll-footer">
-          <div class="voll-call-actions"></div>
-          <form class="voll-text-form">
-            <input
-              type="text"
-              class="voll-text-input"
-              placeholder="Ou digite uma mensagem na chamada..."
-              autocomplete="off"
-            />
-            <button type="submit" class="voll-send-btn">Enviar</button>
-          </form>
-          <div class="voll-powered">WebRTC nativo · Voll Solutions</div>
-        </footer>
-      </section>
-
-      <button type="button" class="voll-launcher" aria-expanded="false">
-        <span class="voll-launcher-icon">
-          ${MIC_ICON}
-          <span class="voll-launcher-dot"></span>
-        </span>
-        <span class="voll-launcher-label">Fale com a Viny</span>
-      </button>
-    `;
-
-    this.shadow.append(style, root);
-
-    this.panelEl = root.querySelector('.voll-panel') as HTMLDivElement;
-    this.launcherEl = root.querySelector('.voll-launcher') as HTMLButtonElement;
-    this.launcherLabelEl = root.querySelector('.voll-launcher-label') as HTMLSpanElement;
-    this.titleEl = root.querySelector('.voll-title') as HTMLHeadingElement;
-    this.subtitleTextEl = root.querySelector('.voll-subtitle-text') as HTMLSpanElement;
-    this.providerChipEl = root.querySelector('.voll-provider-chip') as HTMLSpanElement;
-    this.avatarStatusEl = root.querySelector('.voll-avatar-status') as HTMLSpanElement;
-    this.statusDotEl = root.querySelector('.voll-status-dot') as HTMLSpanElement;
-    this.statusTextEl = root.querySelector('.voll-status-text') as HTMLSpanElement;
-    this.timerEl = root.querySelector('.voll-timer') as HTMLSpanElement;
-    this.errorEl = root.querySelector('.voll-error') as HTMLDivElement;
-    this.transcriptEl = root.querySelector('.voll-transcript') as HTMLDivElement;
-    this.actionsEl = root.querySelector('.voll-call-actions') as HTMLDivElement;
-    this.textFormEl = root.querySelector('.voll-text-form') as HTMLFormElement;
-    this.textInputEl = root.querySelector('.voll-text-input') as HTMLInputElement;
-    this.canvasEl = root.querySelector('.voll-wave-canvas') as HTMLCanvasElement;
-
-    const closeBtn = root.querySelector('.voll-close-btn') as HTMLButtonElement;
-    closeBtn.addEventListener('click', () => this.close());
-
-    this.launcherEl.addEventListener('click', () => {
-      if (this.isOpen) {
-        this.close();
-      } else {
-        this.open();
-      }
-    });
-
-    this.textFormEl.addEventListener('submit', (event) => {
-      event.preventDefault();
-      const value = this.textInputEl.value.trim();
-      if (!value || !this.client) return;
-      this.textInputEl.value = '';
-      void this.client.sendTextMessage(value);
-    });
-
-    this.syncStateUI();
-  }
-
-  private applyConfigToDom(): void {
+  private applyCssVars(): void {
     const cfg = this.getConfig();
     this.style.setProperty('--voll-accent', cfg.accentColor);
     this.style.setProperty('--voll-offset-bottom', `${cfg.offsetBottom}px`);
     this.style.setProperty('--voll-offset-side', `${cfg.offsetSide}px`);
-
-    this.titleEl.textContent = cfg.title;
-    this.launcherLabelEl.textContent = cfg.title;
-    this.subtitleTextEl.textContent = cfg.subtitle;
-    this.providerChipEl.textContent = PROVIDER_LABELS[cfg.provider];
-    this.providerChipEl.style.display = cfg.showProviderBadge ? 'inline-flex' : 'none';
   }
 
-  private setError(message: string): void {
-    this.errorMessage = message;
-    this.errorEl.textContent = message;
-    this.errorEl.classList.toggle('is-visible', Boolean(message));
-  }
-
-  private upsertTranscript(item: TranscriptItem): void {
-    const idx = this.transcripts.findIndex((entry) => entry.id === item.id);
-    if (idx >= 0) {
-      this.transcripts[idx] = item;
-    } else {
-      this.transcripts.push(item);
+  private avatarHtml(small = false): string {
+    const cfg = this.getConfig();
+    const cls = small ? 'voll-avatar sm' : 'voll-avatar';
+    if (cfg.logoUrl) {
+      return `<div class="${cls}"><img src="${this.escapeAttr(cfg.logoUrl)}" alt="Voll Solutions" /></div>`;
     }
-    this.renderTranscript();
+    return `<div class="${cls}" aria-hidden="true">${VOLL_ROBOT_SVG}</div>`;
   }
 
-  private renderTranscript(): void {
+  private escapeHtml(str: string): string {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  private escapeAttr(str: string): string {
+    return this.escapeHtml(str).replace(/'/g, '&#39;');
+  }
+
+  private render(): void {
+    const cfg = this.getConfig();
+
+    if (this.minimized) {
+      const isLive = this.connectionState === 'connected';
+      this.rootEl.innerHTML = `
+        <button type="button" class="voll-mini-pill ${isLive ? 'is-live' : ''}" data-action="expand">
+          ${this.avatarHtml(true)}
+          <span>${isLive ? `Em chamada · ${this.elapsedFormatted}` : this.escapeHtml(cfg.title)}</span>
+        </button>
+      `;
+      this.rootEl.querySelector('[data-action="expand"]')?.addEventListener('click', () => {
+        this.minimized = false;
+        this.render();
+      });
+      return;
+    }
+
+    if (this.view === 'voice') {
+      this.renderVoiceView(cfg);
+      return;
+    }
+
+    if (this.view === 'whatsapp') {
+      this.renderWhatsAppView(cfg);
+      return;
+    }
+
+    if (this.view === 'schedule') {
+      this.renderScheduleView(cfg);
+      return;
+    }
+
+    this.renderLauncherView(cfg);
+  }
+
+  private renderLauncherView(cfg: WidgetConfig): void {
+    this.rootEl.innerHTML = `
+      <section class="voll-card voll-launcher-card" role="region" aria-label="Contato Voll Solutions">
+        <div class="voll-launcher-head">
+          ${this.avatarHtml()}
+          <div class="voll-launcher-meta">
+            <h2 class="voll-launcher-title">${this.escapeHtml(cfg.title)}</h2>
+            <p class="voll-launcher-sub">${this.escapeHtml(cfg.subtitle)}</p>
+          </div>
+          <button type="button" class="voll-sq-btn" data-action="minimize" aria-label="Minimizar">
+            ${MINIMIZE_ICON}
+          </button>
+        </div>
+
+        <div class="voll-launcher-actions">
+          <button type="button" class="voll-cta-voice" data-action="go-voice">
+            ${PHONE_ICON}
+            <span>${this.escapeHtml(cfg.callButtonLabel)}</span>
+          </button>
+          <button type="button" class="voll-cta-whatsapp" data-action="go-whatsapp">
+            ${WHATSAPP_ICON}
+            <span>WhatsApp</span>
+          </button>
+        </div>
+
+        <div class="voll-launcher-footer">
+          <span>Atendimento inteligente Voll</span>
+          <button type="button" class="voll-link-btn" data-action="go-schedule">
+            Agendar reunião
+          </button>
+        </div>
+      </section>
+    `;
+
+    this.rootEl.querySelector('[data-action="minimize"]')?.addEventListener('click', () => {
+      this.close();
+    });
+    this.rootEl.querySelector('[data-action="go-voice"]')?.addEventListener('click', () => {
+      void this.startCall();
+    });
+    this.rootEl.querySelector('[data-action="go-whatsapp"]')?.addEventListener('click', () => {
+      this.view = 'whatsapp';
+      this.render();
+    });
+    this.rootEl.querySelector('[data-action="go-schedule"]')?.addEventListener('click', () => {
+      this.scheduleConfirmed = null;
+      this.view = 'schedule';
+      this.render();
+    });
+  }
+
+  private getVoiceStatusMeta(): { label: string; cls: string } {
+    if (this.connectionState === 'connecting') {
+      return { label: 'Conectando...', cls: 'connecting' };
+    }
+    if (this.connectionState === 'connected') {
+      if (this.isMuted) return { label: 'Silenciado', cls: '' };
+      if (this.voiceMode === 'speaking') return { label: 'Falando', cls: 'speaking' };
+      if (this.voiceMode === 'thinking') return { label: 'Pensando...', cls: 'connecting' };
+      return { label: 'Ouvindo', cls: 'live' };
+    }
+    return { label: 'Pronto', cls: '' };
+  }
+
+  private renderVoiceView(cfg: WidgetConfig): void {
+    const isConnected = this.connectionState === 'connected';
+    const isConnecting = this.connectionState === 'connecting';
+    const status = this.getVoiceStatusMeta();
+
+    this.rootEl.innerHTML = `
+      <section class="voll-card" role="dialog" aria-label="Chamada de voz Voll Solutions">
+        <header class="voll-panel-head">
+          ${this.avatarHtml(true)}
+          <div class="voll-panel-title-wrap">
+            <h2 class="voll-panel-title">Em chamada com ${this.escapeHtml(cfg.title)}</h2>
+          </div>
+          <div class="voll-voice-status-right">
+            <div class="voll-bars" aria-hidden="true">
+              <span class="voll-bar"></span>
+              <span class="voll-bar"></span>
+              <span class="voll-bar"></span>
+              <span class="voll-bar"></span>
+              <span class="voll-bar"></span>
+            </div>
+            <span class="voll-timer" data-ref="timer">${this.elapsedFormatted}</span>
+            <button type="button" class="voll-sq-btn" data-action="minimize" aria-label="Minimizar">
+              ${MINIMIZE_ICON}
+            </button>
+          </div>
+        </header>
+
+        <div class="voll-voice-body">
+          ${
+            this.errorMessage
+              ? `<div class="voll-error-box">${this.escapeHtml(this.errorMessage)}</div>`
+              : ''
+          }
+          <div class="voll-section-heading">
+            <span>Transcrição ao vivo</span>
+            <span class="voll-status-pill ${status.cls}" data-ref="status-pill">${status.label}</span>
+          </div>
+          <div class="voll-transcript" data-ref="transcript" aria-live="polite"></div>
+
+          ${
+            isConnected
+              ? `<form class="voll-text-form" data-ref="text-form">
+                  <input type="text" class="voll-text-input" placeholder="Ou digite uma mensagem..." autocomplete="off" />
+                  <button type="submit" class="voll-send-btn">Enviar</button>
+                </form>`
+              : ''
+          }
+        </div>
+
+        <footer class="voll-voice-controls">
+          <div class="voll-circle-group">
+            ${
+              isConnected || isConnecting
+                ? `<button type="button" class="voll-circle-btn ${this.isMuted ? 'muted' : ''}" data-action="toggle-mute" aria-label="${this.isMuted ? 'Ativar microfone' : 'Silenciar microfone'}">
+                    ${this.isMuted ? MIC_OFF_ICON : MIC_ICON}
+                  </button>
+                  <button type="button" class="voll-circle-btn hangup" data-action="hangup" aria-label="Encerrar chamada">
+                    ${PHONE_HANGUP_ICON}
+                  </button>`
+                : `<button type="button" class="voll-circle-btn call-start" data-action="retry-call" aria-label="Iniciar chamada">
+                    ${PHONE_ICON}
+                  </button>`
+            }
+            <span class="voll-vdivider" aria-hidden="true"></span>
+          </div>
+
+          <div class="voll-voice-links">
+            <button type="button" class="voll-link-btn" data-action="go-schedule">
+              Agendar reunião
+            </button>
+            <button type="button" class="voll-link-btn muted" data-action="go-whatsapp">
+              Falar no WhatsApp
+            </button>
+          </div>
+        </footer>
+      </section>
+    `;
+
+    this.updateTranscriptOnly();
+
+    this.rootEl.querySelector('[data-action="minimize"]')?.addEventListener('click', () => {
+      this.close();
+    });
+    this.rootEl.querySelector('[data-action="toggle-mute"]')?.addEventListener('click', () => {
+      this.isMuted = !this.isMuted;
+      this.client?.setMuted(this.isMuted);
+      this.render();
+    });
+    this.rootEl.querySelector('[data-action="hangup"]')?.addEventListener('click', () => {
+      void this.endCall();
+    });
+    this.rootEl.querySelector('[data-action="retry-call"]')?.addEventListener('click', () => {
+      void this.startCall();
+    });
+    this.rootEl.querySelector('[data-action="go-schedule"]')?.addEventListener('click', () => {
+      this.scheduleConfirmed = null;
+      this.view = 'schedule';
+      this.render();
+    });
+    this.rootEl.querySelector('[data-action="go-whatsapp"]')?.addEventListener('click', () => {
+      this.view = 'whatsapp';
+      this.render();
+    });
+
+    const textForm = this.rootEl.querySelector('[data-ref="text-form"]') as HTMLFormElement | null;
+    textForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = textForm.querySelector('input') as HTMLInputElement;
+      const value = input.value.trim();
+      if (!value || !this.client) return;
+      input.value = '';
+      void this.client.sendTextMessage(value);
+    });
+  }
+
+  private renderWhatsAppView(cfg: WidgetConfig): void {
+    const hasNumber = Boolean(cfg.whatsappNumber);
+    const formattedDisplay = hasNumber
+      ? `+${cfg.whatsappNumber.slice(0, 2)} (${cfg.whatsappNumber.slice(2, 4)}) ${cfg.whatsappNumber.slice(4, 8)}-${cfg.whatsappNumber.slice(8)}`
+      : '';
+
+    this.rootEl.innerHTML = `
+      <section class="voll-card" role="dialog" aria-label="Falar pelo WhatsApp">
+        <header class="voll-panel-head clean">
+          <button type="button" class="voll-sq-btn" data-action="back" aria-label="Voltar">
+            ${BACK_ICON}
+          </button>
+          ${this.avatarHtml(true)}
+          <div class="voll-panel-title-wrap">
+            <h2 class="voll-panel-title">Falar pelo WhatsApp</h2>
+            <p class="voll-panel-sub">${this.escapeHtml(cfg.title)} · ${this.escapeHtml(cfg.subtitle)}${formattedDisplay ? ` · ${formattedDisplay}` : ''}</p>
+          </div>
+          <button type="button" class="voll-sq-btn" data-action="close" aria-label="Fechar">
+            ${CLOSE_ICON}
+          </button>
+        </header>
+
+        <form class="voll-form-body" data-ref="wa-form">
+          ${
+            !hasNumber
+              ? `<div class="voll-error-box">
+                  Número de WhatsApp ainda não configurado neste canal. Você pode agendar uma reunião ou falar por voz.
+                </div>`
+              : ''
+          }
+          <div class="voll-field">
+            <label for="wa-name">Nome</label>
+            <input id="wa-name" name="name" type="text" required placeholder="Seu nome completo" value="${this.escapeAttr(this.lead.name)}" />
+          </div>
+          <div class="voll-field">
+            <label for="wa-email">E-mail</label>
+            <input id="wa-email" name="email" type="email" required placeholder="voce@empresa.com.br" value="${this.escapeAttr(this.lead.email)}" />
+          </div>
+          <div class="voll-field">
+            <label for="wa-phone">WhatsApp (com DDD)</label>
+            <input id="wa-phone" name="phone" type="tel" required placeholder="(11) 99999-9999" value="${this.escapeAttr(this.lead.phone)}" />
+          </div>
+          <div class="voll-field">
+            <label for="wa-company">Empresa</label>
+            <input id="wa-company" name="company" type="text" required placeholder="Nome da empresa" value="${this.escapeAttr(this.lead.company)}" />
+          </div>
+
+          <button type="submit" class="voll-submit-whatsapp" ${!hasNumber ? 'disabled style="opacity:0.55;cursor:not-allowed;"' : ''}>
+            ${WHATSAPP_WHITE_ICON}
+            <span>Conversar no WhatsApp</span>
+          </button>
+        </form>
+      </section>
+    `;
+
+    this.rootEl.querySelector('[data-action="back"]')?.addEventListener('click', () => {
+      this.view = this.connectionState === 'connected' ? 'voice' : 'launcher';
+      this.render();
+    });
+    this.rootEl.querySelector('[data-action="close"]')?.addEventListener('click', () => {
+      this.close();
+    });
+
+    const form = this.rootEl.querySelector('[data-ref="wa-form"]') as HTMLFormElement | null;
+    form?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!cfg.whatsappNumber) return;
+      const fd = new FormData(form);
+      this.lead = {
+        name: String(fd.get('name') || '').trim(),
+        email: String(fd.get('email') || '').trim(),
+        phone: String(fd.get('phone') || '').trim(),
+        company: String(fd.get('company') || '').trim(),
+      };
+
+      const msg = [
+        `Olá! Vim pelo site da Voll Solutions e gostaria de conversar.`,
+        `Nome: ${this.lead.name}`,
+        `E-mail: ${this.lead.email}`,
+        `WhatsApp: ${this.lead.phone}`,
+        `Empresa: ${this.lead.company}`,
+      ].join('\n');
+
+      const waUrl = `https://wa.me/${cfg.whatsappNumber}?text=${encodeURIComponent(msg)}`;
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    });
+  }
+
+  private renderScheduleView(cfg: WidgetConfig): void {
+    const visibleDays = this.days.slice(this.dayPage * 3, this.dayPage * 3 + 3);
+    const maxDayPage = Math.max(0, Math.ceil(this.days.length / 3) - 1);
+
+    const visibleTimes = TIME_SLOTS.slice(this.timePage * 3, this.timePage * 3 + 3);
+    const maxTimePage = Math.max(0, Math.ceil(TIME_SLOTS.length / 3) - 1);
+
+    this.rootEl.innerHTML = `
+      <section class="voll-card" role="dialog" aria-label="Agendar reunião">
+        <header class="voll-panel-head clean">
+          <button type="button" class="voll-sq-btn" data-action="back" aria-label="Voltar">
+            ${BACK_ICON}
+          </button>
+          ${this.avatarHtml(true)}
+          <div class="voll-panel-title-wrap">
+            <h2 class="voll-panel-title">Agendar reunião</h2>
+            <p class="voll-panel-sub">${this.escapeHtml(cfg.title)} · ${this.escapeHtml(cfg.subtitle)}</p>
+          </div>
+          <button type="button" class="voll-sq-btn" data-action="close" aria-label="Fechar">
+            ${CLOSE_ICON}
+          </button>
+        </header>
+
+        ${
+          this.scheduleConfirmed
+            ? `<div class="voll-form-body">
+                <div class="voll-success-box">
+                  <strong>Reunião solicitada com sucesso!</strong>
+                  ${this.escapeHtml(this.lead.name)}, reservamos sua solicitação para
+                  <b>${this.scheduleConfirmed.day.dayName} ${this.scheduleConfirmed.day.dateLabel} às ${this.scheduleConfirmed.time}</b>.
+                  Nosso time da Voll Solutions enviará a confirmação para ${this.escapeHtml(this.lead.email)}.
+                </div>
+                ${
+                  cfg.whatsappNumber
+                    ? `<button type="button" class="voll-submit-whatsapp" data-action="confirm-wa">
+                        ${WHATSAPP_WHITE_ICON}
+                        <span>Enviar confirmação no WhatsApp</span>
+                      </button>`
+                    : ''
+                }
+                <button type="button" class="voll-submit-accent" data-action="back-done">
+                  Voltar ao atendimento
+                </button>
+              </div>`
+            : `<form class="voll-form-body" data-ref="schedule-form">
+                <div class="voll-field">
+                  <label for="sc-name">Nome</label>
+                  <input id="sc-name" name="name" type="text" required placeholder="Seu nome completo" value="${this.escapeAttr(this.lead.name)}" />
+                </div>
+                <div class="voll-field">
+                  <label for="sc-email">E-mail</label>
+                  <input id="sc-email" name="email" type="email" required placeholder="voce@empresa.com.br" value="${this.escapeAttr(this.lead.email)}" />
+                </div>
+                <div class="voll-field">
+                  <label for="sc-company">Empresa</label>
+                  <input id="sc-company" name="company" type="text" required placeholder="Nome da empresa" value="${this.escapeAttr(this.lead.company)}" />
+                </div>
+
+                <div>
+                  <div class="voll-picker-label">1. Escolha o dia</div>
+                  <div class="voll-carousel-row">
+                    <button type="button" class="voll-arrow-btn" data-action="day-prev" ${this.dayPage === 0 ? 'disabled' : ''} aria-label="Dias anteriores">&lsaquo;</button>
+                    <div class="voll-slot-grid">
+                      ${visibleDays
+                        .map(
+                          (d) => `<button type="button" class="voll-slot-btn ${d.iso === this.selectedDayIso ? 'selected' : ''}" data-day="${d.iso}">
+                            <span class="day-name">${d.dayName}</span>
+                            <span>${d.dateLabel}</span>
+                          </button>`
+                        )
+                        .join('')}
+                    </div>
+                    <button type="button" class="voll-arrow-btn" data-action="day-next" ${this.dayPage >= maxDayPage ? 'disabled' : ''} aria-label="Próximos dias">&rsaquo;</button>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="voll-picker-label">2. Escolha o horário</div>
+                  <div class="voll-carousel-row">
+                    <button type="button" class="voll-arrow-btn" data-action="time-prev" ${this.timePage === 0 ? 'disabled' : ''} aria-label="Horários anteriores">&lsaquo;</button>
+                    <div class="voll-slot-grid">
+                      ${visibleTimes
+                        .map(
+                          (t) => `<button type="button" class="voll-slot-btn ${t === this.selectedTime ? 'selected' : ''}" data-time="${t}">
+                            ${t}
+                          </button>`
+                        )
+                        .join('')}
+                    </div>
+                    <button type="button" class="voll-arrow-btn" data-action="time-next" ${this.timePage >= maxTimePage ? 'disabled' : ''} aria-label="Próximos horários">&rsaquo;</button>
+                  </div>
+                </div>
+
+                <button type="submit" class="voll-submit-accent">
+                  Confirmar reunião
+                </button>
+              </form>`
+        }
+      </section>
+    `;
+
+    this.rootEl.querySelector('[data-action="back"]')?.addEventListener('click', () => {
+      this.view = this.connectionState === 'connected' ? 'voice' : 'launcher';
+      this.render();
+    });
+    this.rootEl.querySelector('[data-action="close"]')?.addEventListener('click', () => {
+      this.close();
+    });
+    this.rootEl.querySelector('[data-action="back-done"]')?.addEventListener('click', () => {
+      this.scheduleConfirmed = null;
+      this.view = this.connectionState === 'connected' ? 'voice' : 'launcher';
+      this.render();
+    });
+    this.rootEl.querySelector('[data-action="confirm-wa"]')?.addEventListener('click', () => {
+      if (!cfg.whatsappNumber || !this.scheduleConfirmed) return;
+      const msg = [
+        `Olá! Acabei de solicitar o agendamento de uma reunião pelo site da Voll Solutions:`,
+        `Data: ${this.scheduleConfirmed.day.dayName} ${this.scheduleConfirmed.day.dateLabel} às ${this.scheduleConfirmed.time}`,
+        `Nome: ${this.lead.name}`,
+        `E-mail: ${this.lead.email}`,
+        `Empresa: ${this.lead.company}`,
+      ].join('\n');
+      window.open(
+        `https://wa.me/${cfg.whatsappNumber}?text=${encodeURIComponent(msg)}`,
+        '_blank',
+        'noopener,noreferrer'
+      );
+    });
+
+    const syncLeadDraft = () => {
+      const form = this.rootEl.querySelector('[data-ref="schedule-form"]') as HTMLFormElement | null;
+      if (!form) return;
+      const fd = new FormData(form);
+      this.lead.name = String(fd.get('name') || '');
+      this.lead.email = String(fd.get('email') || '');
+      this.lead.company = String(fd.get('company') || '');
+    };
+
+    this.rootEl.querySelector('[data-action="day-prev"]')?.addEventListener('click', () => {
+      syncLeadDraft();
+      this.dayPage = Math.max(0, this.dayPage - 1);
+      this.render();
+    });
+    this.rootEl.querySelector('[data-action="day-next"]')?.addEventListener('click', () => {
+      syncLeadDraft();
+      this.dayPage = Math.min(maxDayPage, this.dayPage + 1);
+      this.render();
+    });
+    this.rootEl.querySelectorAll('[data-day]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        syncLeadDraft();
+        this.selectedDayIso = (btn as HTMLElement).dataset.day || this.selectedDayIso;
+        this.render();
+      });
+    });
+
+    this.rootEl.querySelector('[data-action="time-prev"]')?.addEventListener('click', () => {
+      syncLeadDraft();
+      this.timePage = Math.max(0, this.timePage - 1);
+      this.render();
+    });
+    this.rootEl.querySelector('[data-action="time-next"]')?.addEventListener('click', () => {
+      syncLeadDraft();
+      this.timePage = Math.min(maxTimePage, this.timePage + 1);
+      this.render();
+    });
+    this.rootEl.querySelectorAll('[data-time]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        syncLeadDraft();
+        this.selectedTime = (btn as HTMLElement).dataset.time || this.selectedTime;
+        this.render();
+      });
+    });
+
+    const scheduleForm = this.rootEl.querySelector(
+      '[data-ref="schedule-form"]'
+    ) as HTMLFormElement | null;
+    scheduleForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      syncLeadDraft();
+      const chosenDay =
+        this.days.find((d) => d.iso === this.selectedDayIso) || this.days[0];
+
+      if (cfg.scheduleWebhookUrl) {
+        fetch(cfg.scheduleWebhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ...this.lead,
+            date: chosenDay.iso,
+            time: this.selectedTime,
+            source: 'voll-voice-widget',
+          }),
+        }).catch(() => {});
+      }
+
+      this.dispatchEvent(
+        new CustomEvent('voll:schedule', {
+          bubbles: true,
+          composed: true,
+          detail: { ...this.lead, date: chosenDay.iso, time: this.selectedTime },
+        })
+      );
+
+      this.scheduleConfirmed = { day: chosenDay, time: this.selectedTime };
+      this.render();
+    });
+  }
+
+  private updateStatusPillOnly(): void {
+    const pill = this.rootEl.querySelector('[data-ref="status-pill"]');
+    if (!pill) return;
+    const status = this.getVoiceStatusMeta();
+    pill.textContent = status.label;
+    pill.className = `voll-status-pill ${status.cls}`;
+  }
+
+  private updateTranscriptOnly(): void {
+    const container = this.rootEl.querySelector('[data-ref="transcript"]') as HTMLDivElement | null;
+    if (!container) return;
+
     if (this.transcripts.length === 0) {
-      this.transcriptEl.innerHTML = `
-        <div class="voll-empty">
-          <strong>Atendimento por voz em tempo real</strong>
-          Clique abaixo para conversar por áudio direto pelo navegador com nossa IA de voz.
+      container.innerHTML = `
+        <div class="voll-transcript-empty">
+          Fale naturalmente — a transcrição aparece aqui em tempo real.
         </div>
       `;
       return;
     }
 
-    this.transcriptEl.innerHTML = '';
+    container.innerHTML = '';
     for (const entry of this.transcripts) {
       const bubble = document.createElement('div');
       bubble.className = `voll-msg ${entry.role}`;
 
-      const roleLabel = document.createElement('span');
-      roleLabel.className = 'voll-msg-role';
-      roleLabel.textContent = entry.role === 'user' ? 'Você' : 'Viny · Voll';
+      const roleEl = document.createElement('span');
+      roleEl.className = 'voll-msg-role';
+      roleEl.textContent = entry.role === 'user' ? 'Você' : 'Viny · Voll';
 
-      const body = document.createElement('span');
-      body.textContent = entry.text;
+      const textEl = document.createElement('span');
+      textEl.textContent = entry.text;
 
-      bubble.append(roleLabel, body);
-      this.transcriptEl.append(bubble);
+      bubble.append(roleEl, textEl);
+      container.append(bubble);
     }
-
-    this.transcriptEl.scrollTop = this.transcriptEl.scrollHeight;
-  }
-
-  private syncStateUI(): void {
-    const isConnected = this.connectionState === 'connected';
-    const isConnecting = this.connectionState === 'connecting';
-
-    this.launcherEl.classList.toggle('is-live', isConnected);
-    this.avatarStatusEl.className = `voll-avatar-status ${this.connectionState}`;
-
-    let statusText = 'Pronto para conversar';
-    let dotClass = '';
-    if (isConnecting) {
-      statusText = 'Conectando WebRTC...';
-      dotClass = 'connecting';
-    } else if (isConnected) {
-      if (this.isMuted) {
-        statusText = 'Microfone silenciado';
-        dotClass = '';
-      } else if (this.voiceMode === 'speaking') {
-        statusText = 'Viny está falando...';
-        dotClass = 'speaking';
-      } else if (this.voiceMode === 'thinking') {
-        statusText = 'Processando resposta...';
-        dotClass = 'thinking';
-      } else {
-        statusText = 'Ouvindo você...';
-        dotClass = 'listening';
-      }
-    }
-
-    this.statusTextEl.textContent = statusText;
-    this.statusDotEl.className = `voll-status-dot ${dotClass}`;
-    this.textFormEl.classList.toggle('is-visible', isConnected);
-
-    this.actionsEl.innerHTML = '';
-    if (!isConnected && !isConnecting) {
-      const startBtn = document.createElement('button');
-      startBtn.type = 'button';
-      startBtn.className = 'voll-btn-primary';
-      startBtn.innerHTML = `${MIC_ICON}<span>Iniciar conversa por voz</span>`;
-      startBtn.addEventListener('click', () => void this.startCall());
-      this.actionsEl.append(startBtn);
-    } else if (isConnecting) {
-      const loadingBtn = document.createElement('button');
-      loadingBtn.type = 'button';
-      loadingBtn.className = 'voll-btn-primary';
-      loadingBtn.disabled = true;
-      loadingBtn.textContent = 'Estabelecendo chamada...';
-      this.actionsEl.append(loadingBtn);
-    } else {
-      const muteBtn = document.createElement('button');
-      muteBtn.type = 'button';
-      muteBtn.className = `voll-btn-secondary ${this.isMuted ? 'is-muted' : ''}`;
-      muteBtn.innerHTML = `${this.isMuted ? MIC_OFF_ICON : MIC_ICON}<span>${this.isMuted ? 'Ativar' : 'Mudo'}</span>`;
-      muteBtn.addEventListener('click', () => {
-        this.isMuted = !this.isMuted;
-        this.client?.setMuted(this.isMuted);
-        this.syncStateUI();
-      });
-
-      const endBtn = document.createElement('button');
-      endBtn.type = 'button';
-      endBtn.className = 'voll-btn-danger';
-      endBtn.innerHTML = `${PHONE_OFF_ICON}<span>Encerrar chamada</span>`;
-      endBtn.addEventListener('click', () => void this.endCall());
-
-      this.actionsEl.append(muteBtn, endBtn);
-    }
+    container.scrollTop = container.scrollHeight;
   }
 
   private startCallTimer(): void {
     this.stopCallTimer();
     this.callStartedAt = Date.now();
-    this.timerEl.textContent = '00:00';
+    this.elapsedFormatted = '00:00';
     this.timerInterval = setInterval(() => {
       if (!this.callStartedAt) return;
       const elapsedSec = Math.floor((Date.now() - this.callStartedAt) / 1000);
       const mins = String(Math.floor(elapsedSec / 60)).padStart(2, '0');
       const secs = String(elapsedSec % 60).padStart(2, '0');
-      this.timerEl.textContent = `${mins}:${secs}`;
+      this.elapsedFormatted = `${mins}:${secs}`;
+      const timerNode = this.rootEl.querySelector('[data-ref="timer"]');
+      if (timerNode) timerNode.textContent = this.elapsedFormatted;
     }, 500);
   }
 
@@ -463,59 +887,30 @@ export class VollVoiceWidgetElement extends HTMLElement {
       this.timerInterval = null;
     }
     this.callStartedAt = null;
-    this.timerEl.textContent = '00:00';
+    this.elapsedFormatted = '00:00';
   }
 
-  private startWaveLoop(): void {
+  private startBarLoop(): void {
     if (this.waveRafId !== null) return;
-    const ctx = this.canvasEl.getContext('2d');
-    if (!ctx) return;
-
-    const bars = 28;
-    const render = () => {
-      const w = this.canvasEl.width;
-      const h = this.canvasEl.height;
-      ctx.clearRect(0, 0, w, h);
-
-      this.wavePhase += this.connectionState === 'connected' ? 0.08 : 0.025;
-      const accent = this.getConfig().accentColor;
-      const isLive = this.connectionState === 'connected';
-      const activeAmp = isLive
-        ? Math.max(0.14, this.audioLevel)
-        : this.connectionState === 'connecting'
-          ? 0.22
-          : 0.06;
-
-      const gap = 4;
-      const barWidth = (w - gap * (bars - 1)) / bars;
-      const centerY = h / 2;
-
-      for (let i = 0; i < bars; i += 1) {
-        const norm = i / (bars - 1);
-        const envelope = Math.sin(norm * Math.PI);
-        const wave = Math.sin(this.wavePhase + i * 0.45) * 0.5 + 0.5;
-        const barH = Math.max(4, (6 + wave * (h - 14) * activeAmp) * (0.35 + 0.65 * envelope));
-        const x = i * (barWidth + gap);
-        const y = centerY - barH / 2;
-
-        ctx.fillStyle = isLive
-          ? this.audioSource === 'output'
-            ? accent
-            : '#16a34a'
-          : '#cbd5e1';
-
-        ctx.beginPath();
-        ctx.roundRect(x, y, barWidth, barH, barWidth / 2);
-        ctx.fill();
+    const weights = [0.55, 0.9, 1.0, 0.8, 0.5];
+    const tick = () => {
+      const bars = this.rootEl.querySelectorAll('.voll-bar');
+      if (bars.length === 5) {
+        const active = this.connectionState === 'connected' && !this.isMuted;
+        this.wavePhase += active ? 0.16 : 0.04;
+        const amp = active ? Math.max(0.28, this.audioLevel) : 0.14;
+        bars.forEach((bar, i) => {
+          const wave = Math.sin(this.wavePhase + i * 0.9) * 0.5 + 0.5;
+          const h = Math.round(5 + wave * 16 * amp * weights[i]);
+          (bar as HTMLElement).style.height = `${h}px`;
+        });
       }
-
-      this.waveRafId = requestAnimationFrame(render);
+      this.waveRafId = requestAnimationFrame(tick);
     };
-
-    this.waveRafId = requestAnimationFrame(render);
+    this.waveRafId = requestAnimationFrame(tick);
   }
 
-  private stopWaveLoop(): void {
+  private stopBarLoop(): void {
     if (this.waveRafId !== null) {
       cancelAnimationFrame(this.waveRafId);
       this.waveRafId = null;
