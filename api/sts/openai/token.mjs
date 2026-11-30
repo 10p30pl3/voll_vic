@@ -25,8 +25,9 @@ export default async function handler(req, res) {
     const body = await readJsonBody(req);
     const model = body?.model || cfg.openai.model;
     const voice = body?.voice || cfg.openai.voice;
-    const promptId = body?.promptId || cfg.openai.promptId;
-    const promptVersion = body?.promptVersion || cfg.openai.promptVersion;
+    const rawPromptId = (body?.promptId || cfg.openai.promptId || '').trim();
+    const promptId = rawPromptId.startsWith('pmpt_') ? rawPromptId : '';
+    const promptVersion = (body?.promptVersion || cfg.openai.promptVersion || '').trim();
 
     const session = {
       type: 'realtime',

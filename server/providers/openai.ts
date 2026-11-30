@@ -32,8 +32,9 @@ export async function createOpenAIRealtimeToken(overrides?: {
 
   const model = overrides?.model || config.openai.model;
   const voice = overrides?.voice || config.openai.voice;
-  const promptId = overrides?.promptId || config.openai.promptId;
-  const promptVersion = overrides?.promptVersion || config.openai.promptVersion;
+  const rawPromptId = (overrides?.promptId || config.openai.promptId || '').trim();
+  const promptId = rawPromptId.startsWith('pmpt_') ? rawPromptId : '';
+  const promptVersion = (overrides?.promptVersion || config.openai.promptVersion || '').trim();
 
   const session: Record<string, unknown> = {
     type: 'realtime',
