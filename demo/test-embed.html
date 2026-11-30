@@ -277,6 +277,66 @@
         gap: 10px;
         margin-top: 16px;
       }
+
+      details.card {
+        padding: 0;
+      }
+
+      details.card > summary {
+        list-style: none;
+        cursor: pointer;
+        padding: 20px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        user-select: none;
+      }
+
+      details.card > summary::-webkit-details-marker {
+        display: none;
+      }
+
+      details.card > summary:hover {
+        background: #fdfcfb;
+        border-radius: 18px;
+      }
+
+      .summary-left h2 {
+        margin: 0;
+        font-size: 17px;
+      }
+
+      .summary-left span {
+        display: block;
+        margin-top: 2px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .summary-chevron {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--muted);
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        white-space: nowrap;
+      }
+
+      details.card[open] .summary-chevron::before {
+        content: 'Ocultar ▲';
+      }
+
+      details.card:not([open]) .summary-chevron::before {
+        content: 'Expandir ▼';
+      }
+
+      .accordion-body {
+        padding: 0 24px 24px;
+        border-top: 1px solid var(--border);
+      }
     </style>
   </head>
   <body>
@@ -395,13 +455,20 @@ Seu objetivo é:
       </section>
 
       <!-- 2. VARIÁVEIS DE AMBIENTE (VERCEL / BACKEND) -->
-      <section class="card">
-        <h2>1. Variáveis de Ambiente na Vercel (Backend)</h2>
-        <p>
-          Configure em <strong>Vercel → Settings → Environment Variables</strong> (depois clique em
-          <strong>Redeploy</strong>). Você só precisa preencher as chaves do(s) provedor(es) que for
-          utilizar.
-        </p>
+      <details class="card">
+        <summary>
+          <div class="summary-left">
+            <h2>1. Variáveis de Ambiente na Vercel (Backend)</h2>
+            <span>Configurações técnicas avançadas · OpenAI Realtime, ElevenLabs e Inworld AI</span>
+          </div>
+          <span class="summary-chevron" aria-hidden="true"></span>
+        </summary>
+        <div class="accordion-body">
+          <p style="margin-top: 16px">
+            Configure em <strong>Vercel → Settings → Environment Variables</strong> (depois clique em
+            <strong>Redeploy</strong>). Você só precisa preencher as chaves do(s) provedor(es) que for
+            utilizar.
+          </p>
 
         <h3>Configurações Gerais</h3>
         <div class="table-wrap">
@@ -605,15 +672,23 @@ INWORLD_LLM_MODEL=openai/gpt-4o-mini
 INWORLD_TTS_MODEL=inworld-tts-2
 INWORLD_VOICE=Clive
 INWORLD_PROMPT=</pre>
-      </section>
+        </div>
+      </details>
 
       <!-- 3. ATRIBUTOS HTML DO WIDGET (FRONTEND) -->
-      <section class="card">
-        <h2>2. Atributos da tag <code>&lt;script&gt;</code> no <code>vollsolutions.com.br</code></h2>
-        <p>
-          Todos os parâmetros abaixo podem ser passados direto como <code>data-*</code> na tag
-          <code>&lt;script&gt;</code> (ou no elemento <code>&lt;voll-voice-widget&gt;</code>).
-        </p>
+      <details class="card">
+        <summary>
+          <div class="summary-left">
+            <h2>2. Atributos da tag <code>&lt;script&gt;</code> no <code>vollsolutions.com.br</code></h2>
+            <span>Configurações técnicas avançadas · Todos os parâmetros <code>data-*</code> e snippet de embed</span>
+          </div>
+          <span class="summary-chevron" aria-hidden="true"></span>
+        </summary>
+        <div class="accordion-body">
+          <p style="margin-top: 16px">
+            Todos os parâmetros abaixo podem ser passados direto como <code>data-*</code> na tag
+            <code>&lt;script&gt;</code> (ou no elemento <code>&lt;voll-voice-widget&gt;</code>).
+          </p>
 
         <div class="table-wrap">
           <table>
@@ -767,7 +842,8 @@ INWORLD_PROMPT=</pre>
   data-offset-bottom="24"
   defer
 &gt;&lt;/script&gt;</pre>
-      </section>
+        </div>
+      </details>
     </main>
 
     <script
