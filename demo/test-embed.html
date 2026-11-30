@@ -3,151 +3,698 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Teste de Integração · Voll Solutions Widget</title>
+    <title>Teste & Referência Completa · Voll Solutions Widget (Vic)</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
     <style>
+      :root {
+        --bg: #faf9f7;
+        --surface: #ffffff;
+        --border: #e6e2dc;
+        --text: #111827;
+        --muted: #57534e;
+        --accent: #e6274e;
+        --accent-hover: #cc1e42;
+        --accent-soft: #fff1f4;
+      }
+
       * {
         box-sizing: border-box;
       }
+
       body {
         margin: 0;
         font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-        background: #faf9f7;
-        color: #111827;
-        line-height: 1.6;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.55;
       }
+
       header {
-        background: #ffffff;
-        border-bottom: 1px solid #e6e2dc;
-        padding: 16px 24px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        padding: 14px 24px;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+      }
+
+      .header-inner {
+        max-width: 1080px;
+        margin: 0 auto;
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: 12px;
       }
+
       .logo {
         display: inline-flex;
         align-items: center;
         gap: 10px;
         font-weight: 800;
-        font-size: 17px;
-        color: #111827;
+        font-size: 16.5px;
       }
+
       .logo-badge {
         width: 32px;
         height: 32px;
         border-radius: 9px;
-        background: #e6274e;
+        background: var(--accent);
         color: #ffffff;
         display: inline-flex;
         align-items: center;
         justify-content: center;
       }
+
       main {
-        max-width: 780px;
-        margin: 44px auto;
-        padding: 0 24px 180px;
+        max-width: 1080px;
+        margin: 32px auto;
+        padding: 0 24px 200px;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
       }
+
       .card {
-        background: #ffffff;
-        border: 1px solid #e6e2dc;
+        background: var(--surface);
+        border: 1px solid var(--border);
         border-radius: 18px;
-        padding: 28px;
-        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+        padding: 24px 26px;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
       }
+
       h1 {
-        margin: 0 0 10px;
-        font-size: 28px;
+        margin: 0 0 8px;
+        font-size: clamp(24px, 3vw, 30px);
+        letter-spacing: -0.025em;
+      }
+
+      h2 {
+        margin: 0 0 6px;
+        font-size: 19px;
         letter-spacing: -0.02em;
       }
-      p {
-        color: #57534e;
-        margin: 0 0 18px;
+
+      h3 {
+        margin: 22px 0 8px;
+        font-size: 14.5px;
+        font-weight: 800;
+        color: var(--text);
       }
+
+      p {
+        color: var(--muted);
+        margin: 0 0 14px;
+        font-size: 14px;
+      }
+
       .controls {
         display: flex;
         flex-wrap: wrap;
         gap: 10px;
-        margin-top: 16px;
+        margin-top: 14px;
       }
+
       select,
       input {
         height: 40px;
         padding: 0 12px;
         border-radius: 10px;
         border: 1px solid #cbd5e1;
-        font-size: 14px;
+        font-size: 13.5px;
         font-family: inherit;
+        background: #ffffff;
       }
+
       input {
         flex: 1;
-        min-width: 220px;
+        min-width: 210px;
       }
-      button {
+
+      .btn {
         height: 40px;
         padding: 0 18px;
         border-radius: 10px;
         border: none;
-        background: #e6274e;
+        background: var(--accent);
         color: #ffffff;
         font-weight: 700;
-        font-size: 14px;
+        font-size: 13.5px;
+        font-family: inherit;
         cursor: pointer;
       }
-      button:hover {
-        background: #cc1e42;
+
+      .btn:hover {
+        background: var(--accent-hover);
       }
-      .hint {
+
+      .btn-outline {
+        background: #ffffff;
+        color: var(--text);
+        border: 1px solid var(--border);
+      }
+
+      .btn-outline:hover {
+        background: #f8fafc;
+      }
+
+      .status-strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
         margin-top: 14px;
-        font-size: 13px;
-        color: #57534e;
       }
+
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        background: #f1f5f9;
+        color: #475569;
+      }
+
+      .chip.ok {
+        background: #dcfce7;
+        color: #166534;
+      }
+
+      .table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        margin-top: 10px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        text-align: left;
+      }
+
+      th,
+      td {
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+
+      tr:last-child td {
+        border-bottom: none;
+      }
+
+      th {
+        background: #faf9f7;
+        font-weight: 800;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+
       code {
         background: #f1f5f9;
         padding: 2px 6px;
         border-radius: 6px;
-        font-size: 12.5px;
+        font-size: 12px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        color: #0f172a;
+        word-break: break-word;
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .badge.req {
+        background: var(--accent-soft);
+        color: #9f1239;
+        border: 1px solid #fecdd3;
+      }
+
+      .badge.opt {
+        background: #f1f5f9;
+        color: #475569;
+      }
+
+      .badge.cond {
+        background: #fef3c7;
+        color: #92400e;
+      }
+
+      pre {
+        margin: 12px 0 0;
+        background: #111827;
+        color: #f3f4f6;
+        border-radius: 12px;
+        padding: 14px 16px;
+        font-size: 12px;
+        line-height: 1.55;
+        overflow-x: auto;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      }
+
+      .code-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 16px;
       }
     </style>
   </head>
   <body>
     <header>
-      <span class="logo">
-        <span class="logo-badge">V</span>
-        <span>Voll Solutions (Página de Teste)</span>
-      </span>
-      <span style="font-size: 13px; color: #57534e">vollsolutions.com.br</span>
+      <div class="header-inner">
+        <span class="logo">
+          <span class="logo-badge">V</span>
+          <span>Voll Solutions · Widget Vic (Teste & Referência)</span>
+        </span>
+        <span style="font-size: 13px; color: var(--muted)">vollsolutions.com.br</span>
+      </div>
     </header>
 
     <main>
-      <div class="card">
-        <h1>Widget de Contato Voll · Voz, WhatsApp e Agendamento</h1>
+      <!-- 1. TESTE INTERATIVO -->
+      <section class="card">
+        <h1>Teste ao vivo do Widget (Vic · SDR da Voll)</h1>
         <p>
-          Esta página simula o embed no <code>vollsolutions.com.br</code>. Teste no canto inferior
-          direito as opções de <strong>Falar por voz (WebRTC)</strong>, <strong>WhatsApp</strong> e
-          <strong>Agendar reunião</strong>.
+          O widget flutuante no canto inferior direito já está ativo nesta página com
+          <strong>Falar (WebRTC STS)</strong>, <strong>WhatsApp</strong> e
+          <strong>Agendar reunião</strong>. Troque o provedor abaixo para testar:
         </p>
 
         <div class="controls">
-          <input id="waNumberInput" type="text" value="551152823865" placeholder="WhatsApp (DDI+DDD+Número)" />
+          <input
+            id="waNumberInput"
+            type="text"
+            value="551152823865"
+            placeholder="WhatsApp (DDI+DDD+Número)"
+          />
           <select id="providerSelect">
             <option value="openai">OpenAI Realtime</option>
             <option value="elevenlabs">ElevenLabs</option>
             <option value="inworld">Inworld AI</option>
             <option value="demo">Modo Demo</option>
           </select>
-          <button type="button" id="applyBtn">Aplicar</button>
+          <button type="button" class="btn" id="applyBtn">Aplicar no Widget</button>
         </div>
 
-        <p class="hint">
-          Número WhatsApp padrão configurado: <code>+55 (11) 5282-3865</code> (alterável acima ou
-          via <code>data-whatsapp-number</code>).
+        <div class="status-strip" id="statusStrip">
+          <span class="chip">Verificando status do backend...</span>
+        </div>
+      </section>
+
+      <!-- 2. VARIÁVEIS DE AMBIENTE (VERCEL / BACKEND) -->
+      <section class="card">
+        <h2>1. Variáveis de Ambiente na Vercel (Backend)</h2>
+        <p>
+          Configure em <strong>Vercel → Settings → Environment Variables</strong> (depois clique em
+          <strong>Redeploy</strong>). Você só precisa preencher as chaves do(s) provedor(es) que for
+          utilizar.
         </p>
-      </div>
+
+        <h3>Configurações Gerais</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Variável</th>
+                <th>Obrigatória?</th>
+                <th>Exemplo / Padrão</th>
+                <th>Para que serve</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>ALLOWED_ORIGINS</code></td>
+                <td><span class="badge req">Recomendada</span></td>
+                <td><code>https://vollsolutions.com.br,https://www.vollsolutions.com.br,https://voll-vic.vercel.app</code></td>
+                <td>Lista de domínios autorizados (CORS) a solicitar tokens efêmeros ao backend. Use <code>*</code> apenas em testes.</td>
+              </tr>
+              <tr>
+                <td><code>DEFAULT_PROVIDER</code></td>
+                <td><span class="badge opt">Opcional</span></td>
+                <td><code>openai</code> <em>(padrão)</em> · opções: <code>openai</code>, <code>elevenlabs</code>, <code>inworld</code></td>
+                <td>Provedor STS padrão reportado em <code>/api/sts/status</code>.</td>
+              </tr>
+              <tr>
+                <td><code>VOLL_SYSTEM_PROMPT</code></td>
+                <td><span class="badge opt">Opcional</span></td>
+                <td><em>Prompt padrão da Vic (SDR da Voll)</em></td>
+                <td>Instruções globais da Vic usadas por OpenAI Realtime (quando <code>OPENAI_PROMPT_ID</code> não estiver definido) e Inworld AI (quando <code>INWORLD_PROMPT</code> não estiver definido).</td>
+              </tr>
+              <tr>
+                <td><code>RATE_LIMIT_WINDOW_MS</code></td>
+                <td><span class="badge opt">Opcional</span></td>
+                <td><code>60000</code> <em>(1 minuto)</em></td>
+                <td>Janela de tempo (em ms) do limitador de requisições por IP nos endpoints de token.</td>
+              </tr>
+              <tr>
+                <td><code>RATE_LIMIT_MAX_REQUESTS</code></td>
+                <td><span class="badge opt">Opcional</span></td>
+                <td><code>20</code></td>
+                <td>Máximo de gerações de token permitidas por IP dentro da janela configurada.</td>
+              </tr>
+              <tr>
+                <td><code>PORT</code> / <code>HOST</code></td>
+                <td><span class="badge opt">Opcional</span></td>
+                <td><code>3000</code> / <code>0.0.0.0</code></td>
+                <td>Usadas apenas ao rodar localmente ou via Docker (a Vercel ignora automaticamente).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>OpenAI Realtime (WebRTC nativo)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Variável</th>
+                <th>Obrigatória?</th>
+                <th>Exemplo / Padrão</th>
+                <th>Para que serve</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>OPENAI_API_KEY</code></td>
+                <td><span class="badge cond">Se usar OpenAI</span></td>
+                <td><code>sk-proj-...</code></td>
+                <td>Chave secreta da OpenAI usada no backend para gerar tokens efêmeros em <code>/v1/realtime/client_secrets</code>.</td>
+              </tr>
+              <tr>
+                <td><code>OPENAI_REALTIME_MODEL</code></td>
+                <td><span class="badge opt">Opcional</span></td>
+                <td><code>gpt-realtime</code> <em>(padrão)</em> · ex.: <code>gpt-realtime-mini</code>, <code>gpt-realtime-2.1</code></td>
+                <td>Modelo Speech-to-Speech usado na chamada WebRTC da OpenAI.</td>
+              </tr>
+              <tr>
+                <td><code>OPENAI_REALTIME_VOICE</code></td>
+                <td><span class="badge opt">Opcional</span></td>
+                <td><code>marin</code> <em>(padrão)</em> · ex.: <code>coral</code>, <code>alloy</code>, <code>shimmer</code>, <code>verse</code>, <code>cedar</code></td>
+                <td>Voz falada pela Vic nas chamadas com OpenAI Realtime.</td>
+              </tr>
+              <tr>
+                <td><code>OPENAI_PROMPT_ID</code></td>
+                <td><span class="badge opt">Opcional</span></td>
+                <td><code>pmpt_689...</code></td>
+                <td>ID de um Prompt salvo no Dashboard da OpenAI. Permite editar a Vic direto na OpenAI sem fazer redeploy na Vercel.</td>
+              </tr>
+              <tr>
+                <td><code>OPENAI_PROMPT_VERSION</code></td>
+                <td><span class="badge opt">Opcional</span></td>
+                <td><code>1</code> <em>(vazio = última versão publicada)</em></td>
+                <td>Fixa uma versão específica do Prompt Template (<code>OPENAI_PROMPT_ID</code>).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>ElevenLabs Conversational AI (WebRTC nativo)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Variável</th>
+                <th>Obrigatória?</th>
+                <th>Exemplo / Padrão</th>
+                <th>Para que serve</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>ELEVENLABS_API_KEY</code></td>
+                <td><span class="badge cond">Se usar ElevenLabs</span></td>
+                <td><code>sk_...</code></td>
+                <td>Chave da API da ElevenLabs usada para emitir o token WebRTC em <code>/v1/convai/conversation/token</code>.</td>
+              </tr>
+              <tr>
+                <td><code>ELEVENLABS_AGENT_ID</code></td>
+                <td><span class="badge cond">Se usar ElevenLabs</span></td>
+                <td><code>agent_7101k5...</code></td>
+                <td>ID do agente criado no painel da ElevenLabs (prompt, voz, idioma e base de conhecimento ficam configurados lá).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Inworld AI Realtime STS (WebRTC nativo)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Variável</th>
+                <th>Obrigatória?</th>
+                <th>Exemplo / Padrão</th>
+                <th>Para que serve</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>INWORLD_API_KEY</code></td>
+                <td><span class="badge cond">Se usar Inworld</span></td>
+                <td><code>base64(key:secret)</code></td>
+                <td>Credencial Base64 gerada no Inworld Portal. Usada para buscar <code>/v1/realtime/ice-servers</code> e assinar o JWT efêmero (<code>IW1-HMAC-SHA256</code>).</td>
+              </tr>
+              <tr>
+                <td><code>INWORLD_LLM_MODEL</code></td>
+                <td><span class="badge opt">Opcional</span></td>
+                <td><code>openai/gpt-4o-mini</code> <em>(padrão)</em> · ex.: <code>openai/gpt-4.1-mini</code>, <code>google/gemini-2.5-flash</code></td>
+                <td>Modelo LLM usado pelo Inworld Router durante a conversa em tempo real.</td>
+              </tr>
+              <tr>
+                <td><code>INWORLD_TTS_MODEL</code></td>
+                <td><span class="badge opt">Opcional</span></td>
+                <td><code>inworld-tts-2</code> <em>(padrão)</em> · ex.: <code>inworld-tts-1.5-max</code>, <code>inworld-tts-1.5-mini</code></td>
+                <td>Motor de síntese de voz (TTS) em tempo real da Inworld.</td>
+              </tr>
+              <tr>
+                <td><code>INWORLD_VOICE</code></td>
+                <td><span class="badge opt">Opcional</span></td>
+                <td><code>Clive</code> <em>(padrão)</em> · ex.: <code>Sarah</code></td>
+                <td>Voz da Inworld utilizada na fala da Vic.</td>
+              </tr>
+              <tr>
+                <td><code>INWORLD_PROMPT</code></td>
+                <td><span class="badge opt">Opcional</span></td>
+                <td><em>(vazio = usa <code>VOLL_SYSTEM_PROMPT</code>)</em></td>
+                <td>Prompt específico para sessões da Inworld AI, caso queira instruções diferentes das da OpenAI.</td>
+              </tr>
+              <tr>
+                <td><code>INWORLD_API_HOST</code></td>
+                <td><span class="badge opt">Opcional</span></td>
+                <td><code>api.inworld.ai</code> <em>(padrão)</em></td>
+                <td>Host da API da Inworld (alterar apenas em ambientes dedicados/staging).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="code-head">
+          <h3 style="margin: 0">Template .env pronto (para usar em "Import .env" na Vercel)</h3>
+          <button type="button" class="btn btn-outline" id="copyEnvBtn">Copiar .env</button>
+        </div>
+        <pre id="envTemplate">ALLOWED_ORIGINS=https://vollsolutions.com.br,https://www.vollsolutions.com.br,https://voll-vic.vercel.app
+DEFAULT_PROVIDER=openai
+
+# OpenAI Realtime
+OPENAI_API_KEY=sk-proj-...
+OPENAI_REALTIME_MODEL=gpt-realtime
+OPENAI_REALTIME_VOICE=marin
+OPENAI_PROMPT_ID=
+OPENAI_PROMPT_VERSION=
+
+# ElevenLabs
+ELEVENLABS_API_KEY=
+ELEVENLABS_AGENT_ID=
+
+# Inworld AI
+INWORLD_API_KEY=
+INWORLD_LLM_MODEL=openai/gpt-4o-mini
+INWORLD_TTS_MODEL=inworld-tts-2
+INWORLD_VOICE=Clive
+INWORLD_PROMPT=</pre>
+      </section>
+
+      <!-- 3. ATRIBUTOS HTML DO WIDGET (FRONTEND) -->
+      <section class="card">
+        <h2>2. Atributos da tag <code>&lt;script&gt;</code> no <code>vollsolutions.com.br</code></h2>
+        <p>
+          Todos os parâmetros abaixo podem ser passados direto como <code>data-*</code> na tag
+          <code>&lt;script&gt;</code> (ou no elemento <code>&lt;voll-voice-widget&gt;</code>).
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Atributo</th>
+                <th>Obrigatório?</th>
+                <th>Exemplo / Padrão</th>
+                <th>Para que serve</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>src</code></td>
+                <td><span class="badge req">Obrigatório</span></td>
+                <td><code>https://voll-vic.vercel.app/widget/voll-voice-widget.js</code></td>
+                <td>Carrega o bundle autocontido do Web Component da Voll.</td>
+              </tr>
+              <tr>
+                <td><code>data-api-base</code></td>
+                <td><span class="badge req">Recomendado</span></td>
+                <td><code>https://voll-vic.vercel.app</code> <em>(padrão: origem do script)</em></td>
+                <td>URL base do backend onde estão os endpoints <code>/api/sts/*/token</code>.</td>
+              </tr>
+              <tr>
+                <td><code>data-provider</code></td>
+                <td><span class="badge opt">Opcional</span></td>
+                <td><code>openai</code> <em>(padrão)</em> · <code>elevenlabs</code> · <code>inworld</code> · <code>demo</code></td>
+                <td>Define qual provedor STS WebRTC será conectado ao clicar em <strong>Falar</strong>.</td>
+              </tr>
+              <tr>
+                <td><code>data-title</code></td>
+                <td><span class="badge opt">Opcional</span></td>
+                <td><code>Vic</code> <em>(padrão)</em></td>
+                <td>Nome do agente exibido no card e durante a chamada.</td>
+              </tr>
+              <tr>
+                <td><code>data-subtitle</code></td>
+                <td><span class="badge opt">Opcional</span></td>
+                <td><code>SDR da Voll</code> <em>(padrão)</em></td>
+                <td>Subtítulo exibido abaixo do nome do agente.</td>
+              </tr>
+              <tr>
+                <td><code>data-call-button-label</code></td>
+                <td><span class="badge opt">Opcional</span></td>
+                <td><code>Falar</code> <em>(padrão)</em></td>
+                <td>Texto do botão principal de chamada por voz.</td>
+              </tr>
+              <tr>
+                <td><code>data-whatsapp-number</code></td>
+                <td><span class="badge opt">Opcional</span></td>
+                <td><code>551152823865</code> <em>(padrão)</em></td>
+                <td>Número de WhatsApp (somente dígitos: DDI+DDD+Número) exibido com botão Copiar e usado no link <code>wa.me</code>.</td>
+              </tr>
+              <tr>
+                <td><code>data-accent-color</code></td>
+                <td><span class="badge opt">Opcional</span></td>
+                <td><code>#e6274e</code> <em>(vermelho Voll)</em></td>
+                <td>Cor principal dos botões e seletores ativos.</td>
+              </tr>
+              <tr>
+                <td><code>data-logo-url</code></td>
+                <td><span class="badge opt">Opcional</span></td>
+                <td><em>(vazio = avatar oficial da Vic embutido)</em></td>
+                <td>URL de imagem externa caso queira trocar o avatar da Vic.</td>
+              </tr>
+              <tr>
+                <td><code>data-greeting</code></td>
+                <td><span class="badge opt">Opcional</span></td>
+                <td><code>Olá! Sou a Vic, SDR da Voll Solutions...</code></td>
+                <td>Saudação inicial falada pela Vic ao abrir a chamada (OpenAI / Inworld).</td>
+              </tr>
+              <tr>
+                <td><code>data-position</code></td>
+                <td><span class="badge opt">Opcional</span></td>
+                <td><code>bottom-right</code> <em>(padrão)</em> · <code>bottom-left</code></td>
+                <td>Canto da tela onde o widget fica fixado.</td>
+              </tr>
+              <tr>
+                <td><code>data-offset-bottom</code></td>
+                <td><span class="badge opt">Opcional</span></td>
+                <td><code>24</code> <em>(em px; use <code>92</code> se houver botão flutuante abaixo)</em></td>
+                <td>Distância da borda inferior da tela.</td>
+              </tr>
+              <tr>
+                <td><code>data-offset-side</code></td>
+                <td><span class="badge opt">Opcional</span></td>
+                <td><code>24</code> <em>(em px)</em></td>
+                <td>Distância da borda lateral (direita ou esquerda).</td>
+              </tr>
+              <tr>
+                <td><code>data-model</code></td>
+                <td><span class="badge opt">Opcional</span></td>
+                <td><code>gpt-realtime-mini</code></td>
+                <td>Sobrescreve o modelo padrão do backend (OpenAI / Inworld) nesta página específica.</td>
+              </tr>
+              <tr>
+                <td><code>data-voice</code></td>
+                <td><span class="badge opt">Opcional</span></td>
+                <td><code>marin</code> / <code>Clive</code></td>
+                <td>Sobrescreve a voz padrão do backend (OpenAI / Inworld).</td>
+              </tr>
+              <tr>
+                <td><code>data-prompt-id</code></td>
+                <td><span class="badge opt">Opcional</span></td>
+                <td><code>pmpt_...</code></td>
+                <td>Sobrescreve o <code>OPENAI_PROMPT_ID</code> nesta página específica.</td>
+              </tr>
+              <tr>
+                <td><code>data-prompt-version</code></td>
+                <td><span class="badge opt">Opcional</span></td>
+                <td><code>1</code></td>
+                <td>Versão específica do Prompt Template da OpenAI.</td>
+              </tr>
+              <tr>
+                <td><code>data-agent-id</code></td>
+                <td><span class="badge opt">Opcional</span></td>
+                <td><code>agent_...</code></td>
+                <td>Sobrescreve o <code>ELEVENLABS_AGENT_ID</code> nesta página específica.</td>
+              </tr>
+              <tr>
+                <td><code>data-schedule-webhook-url</code></td>
+                <td><span class="badge opt">Opcional</span></td>
+                <td><code>https://hooks.vollsolutions.com.br/...</code></td>
+                <td>URL que recebe um <code>POST</code> JSON quando o visitante confirma uma reunião no widget.</td>
+              </tr>
+              <tr>
+                <td><code>data-auto-mount</code></td>
+                <td><span class="badge opt">Opcional</span></td>
+                <td><code>true</code> <em>(padrão)</em> · <code>false</code></td>
+                <td>Use <code>false</code> apenas se quiser inserir <code>&lt;voll-voice-widget&gt;</code> manualmente no HTML.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="code-head">
+          <h3 style="margin: 0">Snippet pronto para colar no vollsolutions.com.br (ou Google Tag Manager)</h3>
+          <button type="button" class="btn btn-outline" id="copyScriptBtn">Copiar snippet</button>
+        </div>
+        <pre id="scriptTemplate">&lt;script
+  src="https://voll-vic.vercel.app/widget/voll-voice-widget.js"
+  data-api-base="https://voll-vic.vercel.app"
+  data-provider="openai"
+  data-title="Vic"
+  data-subtitle="SDR da Voll"
+  data-call-button-label="Falar"
+  data-whatsapp-number="551152823865"
+  data-accent-color="#e6274e"
+  data-position="bottom-right"
+  data-offset-bottom="24"
+  defer
+&gt;&lt;/script&gt;</pre>
+      </section>
     </main>
 
     <script
@@ -167,6 +714,7 @@
       const waNumberInput = document.getElementById('waNumberInput');
       const providerSelect = document.getElementById('providerSelect');
       const applyBtn = document.getElementById('applyBtn');
+      const statusStrip = document.getElementById('statusStrip');
 
       applyBtn.addEventListener('click', () => {
         const widget = document.querySelector('voll-voice-widget');
@@ -175,6 +723,38 @@
         widget.setAttribute('whatsapp-number', waNumberInput.value.replace(/\D/g, ''));
         widget.open('launcher');
       });
+
+      function wireCopy(btnId, preId) {
+        const btn = document.getElementById(btnId);
+        const pre = document.getElementById(preId);
+        btn.addEventListener('click', async () => {
+          await navigator.clipboard.writeText(pre.textContent);
+          const prev = btn.textContent;
+          btn.textContent = 'Copiado!';
+          setTimeout(() => {
+            btn.textContent = prev;
+          }, 1800);
+        });
+      }
+
+      wireCopy('copyEnvBtn', 'envTemplate');
+      wireCopy('copyScriptBtn', 'scriptTemplate');
+
+      fetch('/api/sts/status')
+        .then((r) => r.json())
+        .then((data) => {
+          const p = data.providers || {};
+          const oai = data.openai || {};
+          const inw = data.inworld || {};
+          statusStrip.innerHTML = [
+            `<span class="chip ${p.openai ? 'ok' : ''}">OpenAI: ${p.openai ? `Ativo (${oai.model || 'gpt-realtime'}${oai.usingPromptTemplate ? ' · Prompt ID' : ''})` : 'Sem chave'}</span>`,
+            `<span class="chip ${p.elevenlabs ? 'ok' : ''}">ElevenLabs: ${p.elevenlabs ? 'Ativo' : 'Sem chave'}</span>`,
+            `<span class="chip ${p.inworld ? 'ok' : ''}">Inworld AI: ${p.inworld ? `Ativo (${inw.llmModel || 'gpt-4o-mini'})` : 'Sem chave'}</span>`,
+          ].join('');
+        })
+        .catch(() => {
+          statusStrip.innerHTML = '<span class="chip">Status do backend indisponível</span>';
+        });
     </script>
   </body>
 </html>
