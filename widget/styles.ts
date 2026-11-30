@@ -300,7 +300,47 @@ export const WIDGET_STYLES = `
   margin: 2px 0 0;
   font-size: 12.5px;
   color: var(--voll-text-muted);
-  line-height: 1.3;
+  line-height: 1.35;
+}
+
+.voll-wa-number-row {
+  margin-top: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--voll-text);
+  white-space: nowrap;
+}
+
+.voll-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 7px;
+  border: 1px solid var(--voll-border);
+  background: var(--voll-card);
+  color: var(--voll-text-muted);
+  font-family: var(--voll-font);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.voll-copy-btn:hover {
+  background: #f1f5f9;
+  color: var(--voll-text);
+  border-color: #cbd5e1;
+}
+
+.voll-copy-btn.copied {
+  background: #dcfce7;
+  border-color: #86efac;
+  color: #166534;
 }
 
 /* =========================================================================

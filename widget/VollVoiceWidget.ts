@@ -33,6 +33,10 @@ const CLOSE_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" 
 
 const MINIMIZE_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>`;
 
+const COPY_ICON = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+
+const CHECK_ICON = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+
 interface DaySlot {
   iso: string;
   dayName: string;
@@ -516,22 +520,41 @@ export class VollVoiceWidgetElement extends HTMLElement {
     });
   }
 
+  private formatPhoneDisplay(digits: string): string {
+    if (!digits) return '';
+    if (digits.length === 13 && digits.startsWith('55')) {
+      return `+${digits.slice(0, 2)} (${digits.slice(2, 4)}) ${digits.slice(4, 9)}-${digits.slice(9)}`;
+    }
+    if (digits.length === 12 && digits.startsWith('55')) {
+      return `+${digits.slice(0, 2)} (${digits.slice(2, 4)}) ${digits.slice(4, 8)}-${digits.slice(8)}`;
+    }
+    return `+${digits}`;
+  }
+
   private renderWhatsAppView(cfg: WidgetConfig): void {
     const hasNumber = Boolean(cfg.whatsappNumber);
-    const formattedDisplay = hasNumber
-      ? `+${cfg.whatsappNumber.slice(0, 2)} (${cfg.whatsappNumber.slice(2, 4)}) ${cfg.whatsappNumber.slice(4, 8)}-${cfg.whatsappNumber.slice(8)}`
-      : '';
+    const formattedDisplay = this.formatPhoneDisplay(cfg.whatsappNumber);
 
     this.rootEl.innerHTML = `
-      <section class="voll-card" role="dialog" aria-label="Falar pelo WhatsApp">
+      <section class="voll-card" role="dialog" aria-label="Contato pelo WhatsApp">
         <header class="voll-panel-head clean">
           <button type="button" class="voll-sq-btn" data-action="back" aria-label="Voltar">
             ${BACK_ICON}
           </button>
           ${this.avatarHtml(true)}
           <div class="voll-panel-title-wrap">
-            <h2 class="voll-panel-title">Falar pelo WhatsApp</h2>
-            <p class="voll-panel-sub">${this.escapeHtml(cfg.title)} · ${this.escapeHtml(cfg.subtitle)}${formattedDisplay ? ` · ${formattedDisplay}` : ''}</p>
+            <h2 class="voll-panel-title">Contato pelo WhatsApp</h2>
+            <p class="voll-panel-sub">${this.escapeHtml(cfg.title)} ${this.escapeHtml(cfg.subtitle)}</p>
+            ${
+              formattedDisplay
+                ? `<div class="voll-wa-number-row">
+                    <span>${this.escapeHtml(formattedDisplay)}</span>
+                    <button type="button" class="voll-copy-btn" data-action="copy-wa" aria-label="Copiar número de WhatsApp">
+                      ${COPY_ICON}<span>Copiar</span>
+                    </button>
+                  </div>`
+                : ''
+            }
           </div>
           <button type="button" class="voll-sq-btn" data-action="close" aria-label="Fechar">
             ${CLOSE_ICON}
@@ -577,6 +600,27 @@ export class VollVoiceWidgetElement extends HTMLElement {
     });
     this.rootEl.querySelector('[data-action="close"]')?.addEventListener('click', () => {
       this.close();
+    });
+
+    const copyBtn = this.rootEl.querySelector('[data-action="copy-wa"]') as HTMLButtonElement | null;
+    copyBtn?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(formattedDisplay);
+      } catch {
+        // Fallback for browsers without clipboard API
+        const tmp = document.createElement('textarea');
+        tmp.value = formattedDisplay;
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand('copy');
+        tmp.remove();
+      }
+      copyBtn.classList.add('copied');
+      copyBtn.innerHTML = `${CHECK_ICON}<span>Copiado</span>`;
+      setTimeout(() => {
+        copyBtn.classList.remove('copied');
+        copyBtn.innerHTML = `${COPY_ICON}<span>Copiar</span>`;
+      }, 1800);
     });
 
     const form = this.rootEl.querySelector('[data-ref="wa-form"]') as HTMLFormElement | null;
