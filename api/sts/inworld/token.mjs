@@ -7,6 +7,7 @@ import {
   readJsonBody,
   sendJson,
 } from '../../_lib/http.mjs';
+import { loadStoredPrompt } from '../../_lib/promptStore.mjs';
 
 function formatUtcDateTime(date) {
   const pad = (n) => String(n).padStart(2, '0');
@@ -98,9 +99,10 @@ export default async function handler(req, res) {
 
     const body = await readJsonBody(req);
     const host = cfg.inworld.apiHost;
-    const [iceServers, minted] = await Promise.all([
+    const [iceServers, minted, stored] = await Promise.all([
       fetchIceServers(host, cfg.inworld.apiKey),
       mintSessionToken(host, cfg.inworld.apiKey),
+      body?.instructions || cfg.inworld.prompt ? Promise.resolve(null) : loadStoredPrompt(),
     ]);
 
     sendJson(res, 200, {
@@ -112,7 +114,7 @@ export default async function handler(req, res) {
       llmModel: body?.llmModel || cfg.inworld.llmModel,
       ttsModel: body?.ttsModel || cfg.inworld.ttsModel,
       voice: body?.voice || cfg.inworld.voice,
-      instructions: body?.instructions || cfg.inworld.prompt || cfg.systemPrompt,
+      instructions: body?.instructions || cfg.inworld.prompt || stored?.prompt || cfg.systemPrompt,
       tools: VIC_REALTIME_TOOLS,
     });
   } catch (err) {

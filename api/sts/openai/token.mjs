@@ -6,6 +6,7 @@ import {
   readJsonBody,
   sendJson,
 } from '../../_lib/http.mjs';
+import { loadStoredPrompt } from '../../_lib/promptStore.mjs';
 
 export default async function handler(req, res) {
   if (!applyCors(req, res)) return;
@@ -43,7 +44,8 @@ export default async function handler(req, res) {
         session.instructions = body.instructions;
       }
     } else {
-      session.instructions = body?.instructions || cfg.systemPrompt;
+      const stored = body?.instructions ? null : await loadStoredPrompt();
+      session.instructions = body?.instructions || stored?.prompt || cfg.systemPrompt;
     }
 
     const response = await fetch('https://api.openai.com/v1/realtime/client_secrets', {
