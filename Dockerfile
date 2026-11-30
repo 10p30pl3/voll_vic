@@ -18,4 +18,4 @@ ENV HOST=0.0.0.0
 
 EXPOSE 3000
 
-CMD ["node", "dist/server/index.js"]
+CMD ["node", "dist/server/app.js"]

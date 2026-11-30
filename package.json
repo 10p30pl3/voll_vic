@@ -9,9 +9,9 @@
     "build": "npm run build:widget && npm run build:server",
     "build:vercel": "npm run build:widget && node -e \"const fs=require('fs');fs.mkdirSync('public/widget',{recursive:true});fs.copyFileSync('demo/index.html','public/index.html');fs.copyFileSync('demo/test-embed.html','public/test-embed.html');fs.copyFileSync('dist/widget/voll-voice-widget.js','public/widget/voll-voice-widget.js');\"",
     "dev:widget": "esbuild widget/index.ts --bundle --format=iife --global-name=VollVoiceWidget --sourcemap --outfile=dist/widget/voll-voice-widget.js --watch",
-    "dev:server": "tsx watch server/index.ts",
-    "dev": "npm run build:widget && tsx watch server/index.ts",
-    "start": "node dist/server/index.js",
+    "dev:server": "tsx watch server/app.ts",
+    "dev": "npm run build:widget && tsx watch server/app.ts",
+    "start": "node dist/server/app.js",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.widget.json --noEmit"
   },
   "dependencies": {
