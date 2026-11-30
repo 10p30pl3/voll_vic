@@ -1,0 +1,31 @@
+{
+  "name": "voll-voice-widget",
+  "version": "1.0.0",
+  "description": "Widget de contato por voz em tempo real (WebRTC STS) para vollsolutions.com.br — OpenAI Realtime, ElevenLabs e Inworld AI",
+  "type": "module",
+  "scripts": {
+    "build:widget": "esbuild widget/index.ts --bundle --format=iife --global-name=VollVoiceWidget --minify --sourcemap --outfile=dist/widget/voll-voice-widget.js",
+    "build:server": "tsc -p tsconfig.json",
+    "build": "npm run build:widget && npm run build:server",
+    "build:vercel": "npm run build:widget && node -e \"const fs=require('fs');fs.mkdirSync('public/widget',{recursive:true});fs.copyFileSync('demo/index.html','public/index.html');fs.copyFileSync('dist/widget/voll-voice-widget.js','public/widget/voll-voice-widget.js');\"",
+    "dev:widget": "esbuild widget/index.ts --bundle --format=iife --global-name=VollVoiceWidget --sourcemap --outfile=dist/widget/voll-voice-widget.js --watch",
+    "dev:server": "tsx watch server/index.ts",
+    "dev": "npm run build:widget && tsx watch server/index.ts",
+    "start": "node dist/server/index.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.widget.json --noEmit"
+  },
+  "dependencies": {
+    "@elevenlabs/client": "^0.12.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.10.2",
+    "esbuild": "^0.24.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
