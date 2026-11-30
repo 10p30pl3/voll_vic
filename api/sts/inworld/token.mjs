@@ -105,7 +105,7 @@ export default async function handler(req, res) {
       llmModel: body?.llmModel || cfg.inworld.llmModel,
       ttsModel: body?.ttsModel || cfg.inworld.ttsModel,
       voice: body?.voice || cfg.inworld.voice,
-      instructions: body?.instructions || cfg.systemPrompt,
+      instructions: body?.instructions || cfg.inworld.prompt || cfg.systemPrompt,
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Erro ao gerar token Inworld AI.';

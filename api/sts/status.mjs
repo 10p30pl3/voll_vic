@@ -20,5 +20,14 @@ export default function handler(req, res) {
       voice: cfg.openai.voice,
       usingPromptTemplate: Boolean(cfg.openai.promptId),
     },
+    elevenlabs: {
+      hasAgentId: Boolean(cfg.elevenlabs.agentId),
+    },
+    inworld: {
+      llmModel: cfg.inworld.llmModel,
+      ttsModel: cfg.inworld.ttsModel,
+      voice: cfg.inworld.voice,
+      usingCustomPrompt: Boolean(cfg.inworld.prompt),
+    },
   });
 }

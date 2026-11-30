@@ -48,6 +48,7 @@ export function getConfig() {
       llmModel: process.env.INWORLD_LLM_MODEL?.trim() || 'openai/gpt-4o-mini',
       ttsModel: process.env.INWORLD_TTS_MODEL?.trim() || 'inworld-tts-2',
       voice: process.env.INWORLD_VOICE?.trim() || 'Clive',
+      prompt: process.env.INWORLD_PROMPT?.trim() || '',
       apiHost: process.env.INWORLD_API_HOST?.trim() || 'api.inworld.ai',
     },
   };

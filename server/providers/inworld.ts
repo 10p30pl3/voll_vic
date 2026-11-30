@@ -138,6 +138,6 @@ export async function createInworldRealtimeToken(overrides?: {
     llmModel: overrides?.llmModel || config.inworld.llmModel,
     ttsModel: overrides?.ttsModel || config.inworld.ttsModel,
     voice: overrides?.voice || config.inworld.voice,
-    instructions: overrides?.instructions || config.systemPrompt,
+    instructions: overrides?.instructions || config.inworld.prompt || config.systemPrompt,
   };
 }
