@@ -2,11 +2,11 @@ import { createHmac, randomBytes } from 'node:crypto';
 import {
   VIC_REALTIME_TOOLS,
   applyCors,
-  checkRateLimit,
   getConfig,
   readAdminOverrides,
   sendJson,
 } from '../../_lib/http.mjs';
+import { getGuardConfig, guardTokenRequest } from '../../_lib/guard.mjs';
 import { loadStoredPrompt } from '../../_lib/promptStore.mjs';
 
 function formatUtcDateTime(date) {
@@ -88,7 +88,7 @@ export default async function handler(req, res) {
     sendJson(res, 405, { error: 'Method not allowed' });
     return;
   }
-  if (!checkRateLimit(req, res)) return;
+  if (!(await guardTokenRequest(req, res))) return;
 
   try {
     const cfg = getConfig();
@@ -106,6 +106,7 @@ export default async function handler(req, res) {
     ]);
 
     sendJson(res, 200, {
+      maxCallSeconds: getGuardConfig().maxCallSeconds,
       provider: 'inworld',
       token: minted.token,
       expirationTime: minted.expirationTime,

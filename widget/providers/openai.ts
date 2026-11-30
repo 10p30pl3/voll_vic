@@ -1,7 +1,8 @@
 import type { STSProviderClient, STSSessionCallbacks, WidgetConfig } from '../types.js';
-import { AudioLevelMonitor, uid, waitForIceGathering } from './base.js';
+import { AudioLevelMonitor, uid, waitForIceGathering, TokenRequestError, errorCodeOf, tokenRequestHeaders } from './base.js';
 
 interface OpenAITokenPayload {
+  code?: string;
   clientSecret: string;
   callsUrl: string;
   model: string;
@@ -33,10 +34,7 @@ export class OpenAIRealtimeClient implements STSProviderClient {
     try {
       const tokenRes = await fetch(`${this.config.apiBase}/api/sts/openai/token`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(this.config.adminPassword ? { 'X-Admin-Password': this.config.adminPassword } : {}),
-        },
+        headers: tokenRequestHeaders(this.config),
         body: JSON.stringify({
           model: this.config.model || undefined,
           voice: this.config.voice || undefined,
@@ -48,7 +46,7 @@ export class OpenAIRealtimeClient implements STSProviderClient {
 
       const tokenData = (await tokenRes.json().catch(() => ({}))) as OpenAITokenPayload;
       if (!tokenRes.ok || !tokenData.clientSecret) {
-        throw new Error(tokenData.error || 'Não foi possível obter token efêmero da OpenAI.');
+        throw new TokenRequestError(tokenData.error || 'Não foi possível obter token efêmero da OpenAI.', tokenData.code);
       }
 
       this.micStream = await navigator.mediaDevices.getUserMedia({
@@ -167,7 +165,7 @@ export class OpenAIRealtimeClient implements STSProviderClient {
       await pc.setRemoteDescription({ type: 'answer', sdp: answerSdp });
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Erro ao conectar com OpenAI Realtime.';
-      this.callbacks.onError(msg);
+      this.callbacks.onError(msg, errorCodeOf(err));
       await this.disconnect();
     }
   }

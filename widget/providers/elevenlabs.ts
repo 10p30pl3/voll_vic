@@ -1,8 +1,9 @@
 import { Conversation } from '@elevenlabs/client';
 import type { STSProviderClient, STSSessionCallbacks, WidgetConfig } from '../types.js';
-import { uid } from './base.js';
+import { uid, TokenRequestError, errorCodeOf, tokenRequestHeaders } from './base.js';
 
 interface ElevenLabsTokenPayload {
+  code?: string;
   conversationToken: string;
   agentId: string;
   error?: string;
@@ -27,10 +28,7 @@ export class ElevenLabsClient implements STSProviderClient {
     try {
       const tokenRes = await fetch(`${this.config.apiBase}/api/sts/elevenlabs/token`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(this.config.adminPassword ? { 'X-Admin-Password': this.config.adminPassword } : {}),
-        },
+        headers: tokenRequestHeaders(this.config),
         body: JSON.stringify({
           agentId: this.config.agentId || undefined,
         }),
@@ -38,7 +36,7 @@ export class ElevenLabsClient implements STSProviderClient {
 
       const tokenData = (await tokenRes.json().catch(() => ({}))) as ElevenLabsTokenPayload;
       if (!tokenRes.ok || !tokenData.conversationToken) {
-        throw new Error(tokenData.error || 'Não foi possível obter token WebRTC da ElevenLabs.');
+        throw new TokenRequestError(tokenData.error || 'Não foi possível obter token WebRTC da ElevenLabs.', tokenData.code);
       }
 
       // Request microphone access upfront for clear browser permission UX
@@ -83,7 +81,7 @@ export class ElevenLabsClient implements STSProviderClient {
       this.startVolumeLoop();
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Erro ao conectar com ElevenLabs.';
-      this.callbacks.onError(msg);
+      this.callbacks.onError(msg, errorCodeOf(err));
       await this.disconnect();
     }
   }

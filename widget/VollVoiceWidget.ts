@@ -14,6 +14,7 @@ import { ElevenLabsClient } from './providers/elevenlabs.js';
 import { InworldRealtimeClient } from './providers/inworld.js';
 import { DemoRealtimeClient } from './providers/demo.js';
 import { VIC_AVATAR_DATA_URL } from './vicAvatarData.js';
+import { fetchGuardStatus, getTurnstileToken, getVisitorId } from './guard.js';
 
 const PHONE_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`;
 
@@ -107,6 +108,11 @@ export class VollVoiceWidgetElement extends HTMLElement {
   private errorMessage = '';
   private callStartedAt: number | null = null;
   private elapsedFormatted = '00:00';
+  /** Duração máxima da chamada (vem do servidor; 0 = sem limite). */
+  private maxCallSeconds = 0;
+  /** Aviso exibido na tela de WhatsApp (limite atingido, tempo esgotado). */
+  private noticeMessage = '';
+  private endingForTimeLimit = false;
   private timerInterval: ReturnType<typeof setInterval> | null = null;
 
   // Audio bar animation
@@ -214,11 +220,37 @@ export class VollVoiceWidgetElement extends HTMLElement {
     }
 
     this.errorMessage = '';
+    this.noticeMessage = '';
     this.isMuted = false;
     this.transcripts = [];
     this.render();
 
     const cfg = this.getConfig();
+
+    // Proteções antes de pedir o token: ID do visitante, duração máxima e captcha
+    {
+      this.connectionState = 'connecting';
+      this.render();
+      try {
+        const status = await fetchGuardStatus(cfg.apiBase);
+        this.maxCallSeconds = status.maxCallSeconds;
+        cfg.visitorId = getVisitorId();
+        if (cfg.provider !== 'demo' && status.turnstileSiteKey && !cfg.adminPassword) {
+          cfg.turnstileToken = await getTurnstileToken(status.turnstileSiteKey, cfg.offsetBottom);
+        }
+      } catch (err) {
+        this.connectionState = 'error';
+        this.errorMessage =
+          err instanceof Error ? err.message : 'Não foi possível iniciar a chamada. Tente de novo.';
+        this.render();
+        return;
+      }
+      // Visitante desistiu durante a verificação
+      if (this.view !== 'voice') {
+        this.connectionState = 'idle';
+        return;
+      }
+    }
     const callbacks = {
       onStateChange: (state: ConnectionState) => {
         this.connectionState = state;
@@ -245,7 +277,15 @@ export class VollVoiceWidgetElement extends HTMLElement {
       onAudioLevel: (level: number) => {
         this.audioLevel = level;
       },
-      onError: (msg: string) => {
+      onError: (msg: string, code?: string) => {
+        if (code === 'LIMIT_REACHED') {
+          // Em vez de bloquear, leva o lead para o WhatsApp
+          this.errorMessage = '';
+          this.noticeMessage = msg;
+          this.view = 'whatsapp';
+          this.render();
+          return;
+        }
         this.errorMessage = msg;
         this.render();
       },
@@ -587,6 +627,11 @@ export class VollVoiceWidgetElement extends HTMLElement {
         </header>
 
         <form class="voll-form-body" data-ref="wa-form">
+          ${
+            this.noticeMessage
+              ? `<div class="voll-notice-box" role="status">${this.escapeHtml(this.noticeMessage)}</div>`
+              : ''
+          }
           ${
             !hasNumber
               ? `<div class="voll-error-box">
@@ -931,9 +976,36 @@ export class VollVoiceWidgetElement extends HTMLElement {
       const mins = String(Math.floor(elapsedSec / 60)).padStart(2, '0');
       const secs = String(elapsedSec % 60).padStart(2, '0');
       this.elapsedFormatted = `${mins}:${secs}`;
+
+      if (this.maxCallSeconds > 0) {
+        const remaining = this.maxCallSeconds - elapsedSec;
+        if (remaining <= 0) {
+          void this.endCallForTimeLimit();
+          return;
+        }
+        if (remaining <= 10) {
+          this.elapsedFormatted = `Encerrando em ${remaining}s`;
+        }
+      }
+
       const timerNode = this.rootEl.querySelector('[data-ref="timer"]');
       if (timerNode) timerNode.textContent = this.elapsedFormatted;
     }, 500);
+  }
+
+  private async endCallForTimeLimit(): Promise<void> {
+    if (this.endingForTimeLimit) return;
+    this.endingForTimeLimit = true;
+    try {
+      await this.endCall();
+      this.noticeMessage =
+        'O tempo da chamada de voz acabou. Continue a conversa pelo WhatsApp ou agende uma reunião com nosso time.';
+      this.minimized = false;
+      this.view = 'whatsapp';
+      this.render();
+    } finally {
+      this.endingForTimeLimit = false;
+    }
   }
 
   private stopCallTimer(): void {

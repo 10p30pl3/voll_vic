@@ -1,7 +1,8 @@
 import type { STSProviderClient, STSSessionCallbacks, WidgetConfig } from '../types.js';
-import { AudioLevelMonitor, uid, waitForIceGathering } from './base.js';
+import { AudioLevelMonitor, uid, waitForIceGathering, TokenRequestError, errorCodeOf, tokenRequestHeaders } from './base.js';
 
 interface InworldTokenPayload {
+  code?: string;
   token: string;
   expirationTime: string | null;
   iceServers: RTCIceServer[];
@@ -37,10 +38,7 @@ export class InworldRealtimeClient implements STSProviderClient {
     try {
       const tokenRes = await fetch(`${this.config.apiBase}/api/sts/inworld/token`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(this.config.adminPassword ? { 'X-Admin-Password': this.config.adminPassword } : {}),
-        },
+        headers: tokenRequestHeaders(this.config),
         body: JSON.stringify({
           llmModel: this.config.model || undefined,
           voice: this.config.voice || undefined,
@@ -50,7 +48,7 @@ export class InworldRealtimeClient implements STSProviderClient {
 
       const cfg = (await tokenRes.json().catch(() => ({}))) as InworldTokenPayload;
       if (!tokenRes.ok || !cfg.token) {
-        throw new Error(cfg.error || 'Não foi possível obter token de sessão da Inworld AI.');
+        throw new TokenRequestError(cfg.error || 'Não foi possível obter token de sessão da Inworld AI.', cfg.code);
       }
 
       this.micStream = await navigator.mediaDevices.getUserMedia({
@@ -185,7 +183,7 @@ export class InworldRealtimeClient implements STSProviderClient {
       await pc.setRemoteDescription({ type: 'answer', sdp: answerSdp });
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Erro ao conectar com Inworld AI.';
-      this.callbacks.onError(msg);
+      this.callbacks.onError(msg, errorCodeOf(err));
       await this.disconnect();
     }
   }

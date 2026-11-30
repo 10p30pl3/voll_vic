@@ -467,6 +467,17 @@ export const WIDGET_STYLES = `
   line-height: 1.4;
 }
 
+.voll-notice-box {
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  color: #9a3412;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
 .voll-text-form {
   display: flex;
   gap: 6px;

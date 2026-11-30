@@ -1,3 +1,5 @@
+import type { WidgetConfig } from '../types.js';
+
 export async function waitForIceGathering(
   pc: RTCPeerConnection,
   timeoutMs = 2500
@@ -135,4 +137,27 @@ export class AudioLevelMonitor {
 
 export function uid(prefix: string): string {
   return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+}
+
+/** Erro ao pedir token ao backend, com o código devolvido (ex.: LIMIT_REACHED). */
+export class TokenRequestError extends Error {
+  readonly code?: string;
+  constructor(message: string, code?: string) {
+    super(message);
+    this.name = 'TokenRequestError';
+    this.code = code;
+  }
+}
+
+export function errorCodeOf(err: unknown): string | undefined {
+  return err instanceof TokenRequestError ? err.code : undefined;
+}
+
+/** Headers enviados ao pedir token: admin (teste interno), visitante e captcha. */
+export function tokenRequestHeaders(config: WidgetConfig): Record<string, string> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (config.adminPassword) headers['X-Admin-Password'] = config.adminPassword;
+  if (config.visitorId) headers['X-Visitor-Id'] = config.visitorId;
+  if (config.turnstileToken) headers['X-Turnstile-Token'] = config.turnstileToken;
+  return headers;
 }

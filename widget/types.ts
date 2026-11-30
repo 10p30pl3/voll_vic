@@ -43,6 +43,9 @@ export interface WidgetConfig {
   instructions?: string;
   /** Só para a página de teste interna: habilita overrides no backend. */
   adminPassword?: string;
+  /** Preenchidos pelo widget a cada chamada (não são atributos). */
+  visitorId?: string;
+  turnstileToken?: string;
   showProviderBadge: boolean;
 }
 
@@ -51,7 +54,7 @@ export interface STSSessionCallbacks {
   onModeChange: (mode: VoiceMode) => void;
   onTranscript: (item: TranscriptItem) => void;
   onAudioLevel: (level: number, source: 'input' | 'output') => void;
-  onError: (message: string) => void;
+  onError: (message: string, code?: string) => void;
   onToolAction?: (action: 'transferHuman' | 'spam', reason?: string) => void;
 }
 

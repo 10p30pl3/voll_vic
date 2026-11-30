@@ -1,4 +1,5 @@
-import { applyCors, checkRateLimit, getConfig, readAdminOverrides, sendJson } from '../../_lib/http.mjs';
+import { applyCors, getConfig, readAdminOverrides, sendJson } from '../../_lib/http.mjs';
+import { getGuardConfig, guardTokenRequest } from '../../_lib/guard.mjs';
 
 export default async function handler(req, res) {
   if (!applyCors(req, res)) return;
@@ -6,7 +7,7 @@ export default async function handler(req, res) {
     sendJson(res, 405, { error: 'Method not allowed' });
     return;
   }
-  if (!checkRateLimit(req, res)) return;
+  if (!(await guardTokenRequest(req, res))) return;
 
   try {
     const cfg = getConfig();
@@ -45,6 +46,7 @@ export default async function handler(req, res) {
     }
 
     sendJson(res, 200, {
+      maxCallSeconds: getGuardConfig().maxCallSeconds,
       provider: 'elevenlabs',
       conversationToken: data.token,
       agentId,

@@ -1,8 +1,6 @@
 import { timingSafeEqual } from 'node:crypto';
 import { VIC_REALTIME_TOOLS, VIC_SYSTEM_PROMPT } from './prompt.mjs';
 
-const buckets = new Map();
-
 export { VIC_REALTIME_TOOLS };
 
 export function getConfig() {
@@ -86,7 +84,7 @@ export function applyCors(req, res) {
     res.setHeader('Vary', 'Origin');
   }
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Admin-Password');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Admin-Password, X-Turnstile-Token, X-Visitor-Id');
   res.setHeader('Cache-Control', 'no-store');
 
   if (req.method === 'OPTIONS') {
@@ -95,36 +93,6 @@ export function applyCors(req, res) {
     return false;
   }
 
-  return true;
-}
-
-export function checkRateLimit(req, res) {
-  const cfg = getConfig();
-  const forwarded = req.headers['x-forwarded-for'];
-  const ip =
-    (typeof forwarded === 'string' ? forwarded.split(',')[0]?.trim() : undefined) ||
-    req.socket?.remoteAddress ||
-    'unknown';
-
-  const now = Date.now();
-  const existing = buckets.get(ip);
-
-  if (!existing || existing.resetAt <= now) {
-    buckets.set(ip, { count: 1, resetAt: now + cfg.rateLimit.windowMs });
-    return true;
-  }
-
-  if (existing.count >= cfg.rateLimit.maxRequests) {
-    const retryAfterSec = Math.max(1, Math.ceil((existing.resetAt - now) / 1000));
-    res.setHeader('Retry-After', String(retryAfterSec));
-    sendJson(res, 429, {
-      error: 'Muitas solicitações de sessão. Tente novamente em instantes.',
-      retryAfterSec,
-    });
-    return false;
-  }
-
-  existing.count += 1;
   return true;
 }
 

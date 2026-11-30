@@ -1,11 +1,11 @@
 import {
   VIC_REALTIME_TOOLS,
   applyCors,
-  checkRateLimit,
   getConfig,
   readAdminOverrides,
   sendJson,
 } from '../../_lib/http.mjs';
+import { getGuardConfig, guardTokenRequest } from '../../_lib/guard.mjs';
 import { loadStoredPrompt } from '../../_lib/promptStore.mjs';
 
 export default async function handler(req, res) {
@@ -14,7 +14,7 @@ export default async function handler(req, res) {
     sendJson(res, 405, { error: 'Method not allowed' });
     return;
   }
-  if (!checkRateLimit(req, res)) return;
+  if (!(await guardTokenRequest(req, res))) return;
 
   try {
     const cfg = getConfig();
@@ -54,7 +54,11 @@ export default async function handler(req, res) {
         Authorization: `Bearer ${cfg.openai.apiKey}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ session }),
+      body: JSON.stringify({
+        // Token curto: só serve para iniciar a chamada logo em seguida
+        expires_after: { anchor: 'created_at', seconds: 60 },
+        session,
+      }),
     });
 
     if (!response.ok) {
@@ -75,6 +79,7 @@ export default async function handler(req, res) {
     }
 
     sendJson(res, 200, {
+      maxCallSeconds: getGuardConfig().maxCallSeconds,
       provider: 'openai',
       clientSecret,
       expiresAt,
