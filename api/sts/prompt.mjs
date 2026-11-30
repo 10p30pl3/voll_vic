@@ -1,33 +1,51 @@
-import { timingSafeEqual } from 'node:crypto';
-import { applyCors, readJsonBody, sendJson } from '../_lib/http.mjs';
+import {
+  applyCors,
+  isAdminAuthorized,
+  isAdminConfigured,
+  readJsonBody,
+  sendJson,
+} from '../_lib/http.mjs';
 import { getDefaultPrompt, loadStoredPrompt, saveStoredPrompt } from '../_lib/promptStore.mjs';
 
-function isPasswordAuthorized(req) {
-  const expected = process.env.ADMIN_PASSWORD?.trim();
-  if (!expected) return true;
-
-  const provided = String(req.headers['x-admin-password'] || '').trim();
-  if (!provided) return false;
-
-  const a = Buffer.from(provided);
-  const b = Buffer.from(expected);
-  if (a.length !== b.length) return false;
-  return timingSafeEqual(a, b);
+/**
+ * Leitura e escrita do prompt da Vic. Uso exclusivo da página de teste interna.
+ * Falha fechado: sem ADMIN_PASSWORD configurado, o endpoint fica indisponível;
+ * com ADMIN_PASSWORD, GET e POST exigem o header X-Admin-Password.
+ */
+function ensureAdmin(req, res) {
+  if (!isAdminConfigured()) {
+    sendJson(res, 503, {
+      error: 'ADMIN_PASSWORD não configurada no servidor. O editor de prompt está desativado.',
+      requiresPassword: true,
+      adminConfigured: false,
+    });
+    return false;
+  }
+  if (!isAdminAuthorized(req)) {
+    sendJson(res, 401, {
+      error: 'Senha de administrador inválida ou ausente.',
+      requiresPassword: true,
+      adminConfigured: true,
+    });
+    return false;
+  }
+  return true;
 }
 
 export default async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Admin-Password');
   if (!applyCors(req, res)) return;
 
-  const requiresPassword = Boolean(process.env.ADMIN_PASSWORD?.trim());
+  if (req.method !== 'GET' && req.method !== 'POST') {
+    sendJson(res, 405, { error: 'Method not allowed' });
+    return;
+  }
+
+  if (!ensureAdmin(req, res)) return;
 
   if (req.method === 'GET') {
     try {
       const record = await loadStoredPrompt({ bypassCache: true });
-      sendJson(res, 200, {
-        ...record,
-        requiresPassword,
-      });
+      sendJson(res, 200, { ...record, requiresPassword: true });
     } catch (err) {
       sendJson(res, 500, {
         error: err instanceof Error ? err.message : 'Erro ao carregar prompt.',
@@ -36,27 +54,14 @@ export default async function handler(req, res) {
     return;
   }
 
-  if (req.method === 'POST') {
-    if (!isPasswordAuthorized(req)) {
-      sendJson(res, 401, { error: 'Senha de administrador inválida ou ausente (ADMIN_PASSWORD).' });
-      return;
-    }
-
-    try {
-      const body = await readJsonBody(req);
-      const promptToSave = body?.reset ? getDefaultPrompt() : body?.prompt;
-      const saved = await saveStoredPrompt(promptToSave);
-      sendJson(res, 200, {
-        ...saved,
-        requiresPassword,
-      });
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Erro ao salvar prompt no Vercel Blob.';
-      const status = msg.includes('não configurada') ? 503 : 400;
-      sendJson(res, status, { error: msg });
-    }
-    return;
+  try {
+    const body = await readJsonBody(req);
+    const promptToSave = body?.reset ? getDefaultPrompt() : body?.prompt;
+    const saved = await saveStoredPrompt(promptToSave);
+    sendJson(res, 200, { ...saved, requiresPassword: true });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : 'Erro ao salvar prompt no Vercel Blob.';
+    const status = msg.includes('não conectado') ? 503 : 400;
+    sendJson(res, status, { error: msg });
   }
-
-  sendJson(res, 405, { error: 'Method not allowed' });
 }

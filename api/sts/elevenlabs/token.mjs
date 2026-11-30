@@ -1,4 +1,4 @@
-import { applyCors, checkRateLimit, getConfig, readJsonBody, sendJson } from '../../_lib/http.mjs';
+import { applyCors, checkRateLimit, getConfig, readAdminOverrides, sendJson } from '../../_lib/http.mjs';
 
 export default async function handler(req, res) {
   if (!applyCors(req, res)) return;
@@ -15,7 +15,7 @@ export default async function handler(req, res) {
       return;
     }
 
-    const body = await readJsonBody(req);
+    const body = await readAdminOverrides(req);
     const agentId = body?.agentId || cfg.elevenlabs.agentId;
     if (!agentId) {
       sendJson(res, 503, { error: 'ELEVENLABS_AGENT_ID não configurado no servidor.' });

@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { timingSafeEqual } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import cors from 'cors';
@@ -28,7 +29,7 @@ const corsMiddleware = cors({
     callback(new Error(`Origem não autorizada pelo CORS: ${origin}`));
   },
   methods: ['GET', 'POST', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Admin-Password'],
 });
 
 app.use(express.json({ limit: '32kb' }));
@@ -45,11 +46,34 @@ app.use(
   express.static(path.join(projectRoot, 'dist', 'widget'))
 );
 
-// Demo & integration sandbox page
-app.use('/demo', express.static(path.join(projectRoot, 'demo')));
-app.get('/', (_req, res) => {
-  res.sendFile(path.join(projectRoot, 'demo', 'index.html'));
-});
+// Páginas de teste internas: só fora de produção ou com INCLUDE_TEST_PAGES=1
+const includeTestPages =
+  process.env.NODE_ENV !== 'production' || process.env.INCLUDE_TEST_PAGES === '1';
+if (includeTestPages) {
+  app.use('/demo', express.static(path.join(projectRoot, 'demo')));
+  app.get('/', (_req, res) => {
+    res.sendFile(path.join(projectRoot, 'demo', 'index.html'));
+  });
+}
+
+/**
+ * Overrides de sessão só valem para requisições com X-Admin-Password válido.
+ * Falha fechado: sem ADMIN_PASSWORD definido, o corpo da requisição é ignorado.
+ */
+function isAdminAuthorized(req: express.Request): boolean {
+  const expected = process.env.ADMIN_PASSWORD?.trim();
+  if (!expected) return false;
+  const provided = String(req.headers['x-admin-password'] || '').trim();
+  if (!provided) return false;
+  const a = Buffer.from(provided);
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+function adminOverrides(req: express.Request): Record<string, string | undefined> {
+  if (!isAdminAuthorized(req)) return {};
+  return (req.body ?? {}) as Record<string, string | undefined>;
+}
 
 // Health & provider capability status (never exposes secrets)
 app.get('/api/sts/status', corsMiddleware, (_req, res) => {
@@ -72,13 +96,7 @@ app.options('/api/sts/*', corsMiddleware);
 app.post('/api/sts/openai/token', corsMiddleware, tokenRateLimiter, async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   try {
-    const { model, voice, instructions, promptId, promptVersion } = (req.body ?? {}) as {
-      model?: string;
-      voice?: string;
-      instructions?: string;
-      promptId?: string;
-      promptVersion?: string;
-    };
+    const { model, voice, instructions, promptId, promptVersion } = adminOverrides(req);
     const payload = await createOpenAIRealtimeToken({
       model,
       voice,
@@ -98,7 +116,7 @@ app.post('/api/sts/openai/token', corsMiddleware, tokenRateLimiter, async (req, 
 app.post('/api/sts/elevenlabs/token', corsMiddleware, tokenRateLimiter, async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   try {
-    const { agentId } = (req.body ?? {}) as { agentId?: string };
+    const { agentId } = adminOverrides(req);
     const payload = await createElevenLabsWebRTCToken({ agentId });
     res.json(payload);
   } catch (err) {
@@ -112,12 +130,7 @@ app.post('/api/sts/elevenlabs/token', corsMiddleware, tokenRateLimiter, async (r
 app.post('/api/sts/inworld/token', corsMiddleware, tokenRateLimiter, async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   try {
-    const { llmModel, ttsModel, voice, instructions } = (req.body ?? {}) as {
-      llmModel?: string;
-      ttsModel?: string;
-      voice?: string;
-      instructions?: string;
-    };
+    const { llmModel, ttsModel, voice, instructions } = adminOverrides(req);
     const payload = await createInworldRealtimeToken({ llmModel, ttsModel, voice, instructions });
     res.json(payload);
   } catch (err) {

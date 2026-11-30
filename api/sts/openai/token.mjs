@@ -3,7 +3,7 @@ import {
   applyCors,
   checkRateLimit,
   getConfig,
-  readJsonBody,
+  readAdminOverrides,
   sendJson,
 } from '../../_lib/http.mjs';
 import { loadStoredPrompt } from '../../_lib/promptStore.mjs';
@@ -23,7 +23,7 @@ export default async function handler(req, res) {
       return;
     }
 
-    const body = await readJsonBody(req);
+    const body = await readAdminOverrides(req);
     const model = body?.model || cfg.openai.model;
     const voice = body?.voice || cfg.openai.voice;
     const rawPromptId = (body?.promptId || cfg.openai.promptId || '').trim();

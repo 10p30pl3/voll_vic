@@ -403,8 +403,9 @@
           <input
             id="adminPasswordInput"
             type="password"
-            placeholder="Senha"
-            style="max-width: 190px; display: none"
+            placeholder="Senha de admin"
+            autocomplete="current-password"
+            style="max-width: 190px"
           />
           <button type="button" class="btn" id="saveBlobBtn">Salvar</button>
           <button type="button" class="btn btn-outline" id="applyPromptBtn">Testar</button>
@@ -895,6 +896,7 @@ INWORLD_PROMPT=</pre>
         const widget = document.querySelector('voll-voice-widget');
         if (!widget) return;
 
+        syncWidgetAdminPassword();
         widget.setAttribute('provider', providerSelect.value);
         widget.setAttribute('whatsapp-number', waNumberInput.value.replace(/\D/g, ''));
 
@@ -1008,12 +1010,50 @@ INWORLD_PROMPT=</pre>
         }
       }
 
-      fetch('/api/sts/prompt')
-        .then((r) => r.json())
-        .then(renderPromptMeta)
-        .catch(() => {
+      function adminHeaders(extra = {}) {
+        const headers = { ...extra };
+        const pwd = adminPasswordInput.value.trim();
+        if (pwd) headers['X-Admin-Password'] = pwd;
+        return headers;
+      }
+
+      function syncWidgetAdminPassword() {
+        const widget = document.querySelector('voll-voice-widget');
+        if (!widget) return;
+        const pwd = adminPasswordInput.value.trim();
+        if (pwd) {
+          widget.setAttribute('admin-password', pwd);
+        } else {
+          widget.removeAttribute('admin-password');
+        }
+      }
+
+      async function loadPrompt() {
+        try {
+          const res = await fetch('/api/sts/prompt', { headers: adminHeaders() });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            promptSourceChip.className = 'chip';
+            promptSourceChip.textContent =
+              res.status === 401 ? 'Informe a senha' : res.status === 503 ? 'Desativado' : 'Indisponível';
+            if (res.status !== 401 || adminPasswordInput.value.trim()) {
+              showPromptFeedback(data.error || 'Não foi possível carregar o prompt.', true);
+            }
+            return;
+          }
+          promptFeedback.style.display = 'none';
+          renderPromptMeta(data);
+        } catch {
           promptSourceChip.textContent = 'Indisponível';
-        });
+        }
+      }
+
+      adminPasswordInput.addEventListener('change', () => {
+        syncWidgetAdminPassword();
+        loadPrompt();
+      });
+
+      loadPrompt();
 
       historySelect.addEventListener('change', () => {
         const idx = historySelect.value;
@@ -1029,10 +1069,7 @@ INWORLD_PROMPT=</pre>
         saveBlobBtn.disabled = true;
         saveBlobBtn.textContent = 'Salvando...';
         try {
-          const headers = { 'Content-Type': 'application/json' };
-          if (adminPasswordInput.value.trim()) {
-            headers['X-Admin-Password'] = adminPasswordInput.value.trim();
-          }
+          const headers = adminHeaders({ 'Content-Type': 'application/json' });
           const res = await fetch('/api/sts/prompt', {
             method: 'POST',
             headers,
@@ -1056,10 +1093,7 @@ INWORLD_PROMPT=</pre>
 
       resetPromptBtn.addEventListener('click', async () => {
         if (!confirm('Restaurar o prompt padrão da Vic?')) return;
-        const headers = { 'Content-Type': 'application/json' };
-        if (adminPasswordInput.value.trim()) {
-          headers['X-Admin-Password'] = adminPasswordInput.value.trim();
-        }
+        const headers = adminHeaders({ 'Content-Type': 'application/json' });
         const res = await fetch('/api/sts/prompt', {
           method: 'POST',
           headers,
@@ -1078,6 +1112,11 @@ INWORLD_PROMPT=</pre>
       applyPromptBtn.addEventListener('click', () => {
         const widget = document.querySelector('voll-voice-widget');
         if (!widget) return;
+        if (!adminPasswordInput.value.trim()) {
+          showPromptFeedback('Informe a senha de admin: sem ela o servidor ignora o prompt de teste.', true);
+          return;
+        }
+        syncWidgetAdminPassword();
         widget.setAttribute('instructions', vicPromptBox.value.trim());
         showPromptFeedback('Aplicado para a próxima chamada.');
       });

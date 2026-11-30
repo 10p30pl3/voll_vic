@@ -1,3 +1,4 @@
+import { timingSafeEqual } from 'node:crypto';
 import { VIC_REALTIME_TOOLS, VIC_SYSTEM_PROMPT } from './prompt.mjs';
 
 const buckets = new Map();
@@ -140,4 +141,36 @@ export async function readJsonBody(req) {
   }
   const raw = Buffer.concat(chunks).toString('utf8').trim();
   return raw ? JSON.parse(raw) : {};
+}
+
+export function isAdminConfigured() {
+  return Boolean(process.env.ADMIN_PASSWORD?.trim());
+}
+
+/**
+ * Valida o header X-Admin-Password contra ADMIN_PASSWORD.
+ * Falha fechado: sem ADMIN_PASSWORD definido, ninguém é admin.
+ */
+export function isAdminAuthorized(req) {
+  const expected = process.env.ADMIN_PASSWORD?.trim();
+  if (!expected) return false;
+
+  const provided = String(req.headers['x-admin-password'] || '').trim();
+  if (!provided) return false;
+
+  const a = Buffer.from(provided);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length) return false;
+  return timingSafeEqual(a, b);
+}
+
+/**
+ * Overrides de sessão (instructions, promptId, model, voice, agentId...) só
+ * são aceitos de requisições autenticadas como admin (página de teste interna).
+ * Para o público, o servidor usa sempre a própria configuração.
+ */
+export async function readAdminOverrides(req) {
+  if (!isAdminAuthorized(req)) return {};
+  const body = await readJsonBody(req);
+  return body && typeof body === 'object' ? body : {};
 }

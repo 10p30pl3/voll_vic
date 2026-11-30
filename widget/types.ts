@@ -41,6 +41,8 @@ export interface WidgetConfig {
   promptId?: string;
   promptVersion?: string;
   instructions?: string;
+  /** Só para a página de teste interna: habilita overrides no backend. */
+  adminPassword?: string;
   showProviderBadge: boolean;
 }
 

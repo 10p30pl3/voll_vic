@@ -33,7 +33,10 @@ export class OpenAIRealtimeClient implements STSProviderClient {
     try {
       const tokenRes = await fetch(`${this.config.apiBase}/api/sts/openai/token`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(this.config.adminPassword ? { 'X-Admin-Password': this.config.adminPassword } : {}),
+        },
         body: JSON.stringify({
           model: this.config.model || undefined,
           voice: this.config.voice || undefined,

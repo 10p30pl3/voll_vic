@@ -4,7 +4,7 @@ import {
   applyCors,
   checkRateLimit,
   getConfig,
-  readJsonBody,
+  readAdminOverrides,
   sendJson,
 } from '../../_lib/http.mjs';
 import { loadStoredPrompt } from '../../_lib/promptStore.mjs';
@@ -97,7 +97,7 @@ export default async function handler(req, res) {
       return;
     }
 
-    const body = await readJsonBody(req);
+    const body = await readAdminOverrides(req);
     const host = cfg.inworld.apiHost;
     const [iceServers, minted, stored] = await Promise.all([
       fetchIceServers(host, cfg.inworld.apiKey),

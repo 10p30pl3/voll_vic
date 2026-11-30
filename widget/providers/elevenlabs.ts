@@ -27,7 +27,10 @@ export class ElevenLabsClient implements STSProviderClient {
     try {
       const tokenRes = await fetch(`${this.config.apiBase}/api/sts/elevenlabs/token`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(this.config.adminPassword ? { 'X-Admin-Password': this.config.adminPassword } : {}),
+        },
         body: JSON.stringify({
           agentId: this.config.agentId || undefined,
         }),

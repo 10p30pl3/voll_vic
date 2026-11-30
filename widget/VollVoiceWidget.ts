@@ -189,6 +189,7 @@ export class VollVoiceWidgetElement extends HTMLElement {
       promptId: this.getAttribute('prompt-id') || undefined,
       promptVersion: this.getAttribute('prompt-version') || undefined,
       instructions: this.getAttribute('instructions') || undefined,
+      adminPassword: this.getAttribute('admin-password') || undefined,
       showProviderBadge: this.getAttribute('show-provider-badge') !== 'false',
     };
   }
