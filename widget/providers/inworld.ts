@@ -41,6 +41,7 @@ export class InworldRealtimeClient implements STSProviderClient {
         body: JSON.stringify({
           llmModel: this.config.model || undefined,
           voice: this.config.voice || undefined,
+          instructions: this.config.instructions || undefined,
         }),
       });
 
@@ -265,6 +266,39 @@ export class InworldRealtimeClient implements STSProviderClient {
 
     if (type === 'response.done' || type === 'output_audio_buffer.stopped') {
       this.callbacks.onModeChange('listening');
+      return;
+    }
+
+    if (type === 'response.function_call_arguments.done') {
+      const name = String(event.name || '');
+      const callId = String(event.call_id || '');
+      let reason = '';
+      try {
+        const parsed = JSON.parse(String(event.arguments || '{}')) as { reason?: string };
+        reason = parsed.reason || '';
+      } catch {
+        // ignore
+      }
+
+      if (callId && this.dc && this.dc.readyState === 'open') {
+        this.dc.send(
+          JSON.stringify({
+            type: 'conversation.item.create',
+            item: {
+              type: 'function_call_output',
+              call_id: callId,
+              output: JSON.stringify({ ok: true, action: name }),
+            },
+          })
+        );
+        this.dc.send(JSON.stringify({ type: 'response.create' }));
+      }
+
+      if (name === 'transferHuman' || name === 'agendamento') {
+        this.callbacks.onToolAction?.('transferHuman', reason);
+      } else if (name === 'spam') {
+        this.callbacks.onToolAction?.('spam', reason);
+      }
       return;
     }
 

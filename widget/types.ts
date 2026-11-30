@@ -40,6 +40,7 @@ export interface WidgetConfig {
   model?: string;
   promptId?: string;
   promptVersion?: string;
+  instructions?: string;
   showProviderBadge: boolean;
 }
 
@@ -49,6 +50,7 @@ export interface STSSessionCallbacks {
   onTranscript: (item: TranscriptItem) => void;
   onAudioLevel: (level: number, source: 'input' | 'output') => void;
   onError: (message: string) => void;
+  onToolAction?: (action: 'transferHuman' | 'spam', reason?: string) => void;
 }
 
 export interface STSProviderClient {

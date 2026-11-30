@@ -1,4 +1,4 @@
-import { config } from '../config.js';
+import { VIC_REALTIME_TOOLS, config } from '../config.js';
 
 export interface OpenAITokenResponse {
   provider: 'openai';
@@ -43,6 +43,8 @@ export async function createOpenAIRealtimeToken(overrides?: {
         voice,
       },
     },
+    tools: VIC_REALTIME_TOOLS,
+    tool_choice: 'auto',
   };
 
   if (promptId) {

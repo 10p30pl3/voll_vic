@@ -1,4 +1,11 @@
-import { applyCors, checkRateLimit, getConfig, readJsonBody, sendJson } from '../../_lib/http.mjs';
+import {
+  VIC_REALTIME_TOOLS,
+  applyCors,
+  checkRateLimit,
+  getConfig,
+  readJsonBody,
+  sendJson,
+} from '../../_lib/http.mjs';
 
 export default async function handler(req, res) {
   if (!applyCors(req, res)) return;
@@ -25,6 +32,8 @@ export default async function handler(req, res) {
       type: 'realtime',
       model,
       audio: { output: { voice } },
+      tools: VIC_REALTIME_TOOLS,
+      tool_choice: 'auto',
     };
 
     if (promptId) {

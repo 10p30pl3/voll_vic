@@ -1,5 +1,12 @@
 import { createHmac, randomBytes } from 'node:crypto';
-import { applyCors, checkRateLimit, getConfig, readJsonBody, sendJson } from '../../_lib/http.mjs';
+import {
+  VIC_REALTIME_TOOLS,
+  applyCors,
+  checkRateLimit,
+  getConfig,
+  readJsonBody,
+  sendJson,
+} from '../../_lib/http.mjs';
 
 function formatUtcDateTime(date) {
   const pad = (n) => String(n).padStart(2, '0');
@@ -106,6 +113,7 @@ export default async function handler(req, res) {
       ttsModel: body?.ttsModel || cfg.inworld.ttsModel,
       voice: body?.voice || cfg.inworld.voice,
       instructions: body?.instructions || cfg.inworld.prompt || cfg.systemPrompt,
+      tools: VIC_REALTIME_TOOLS,
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Erro ao gerar token Inworld AI.';

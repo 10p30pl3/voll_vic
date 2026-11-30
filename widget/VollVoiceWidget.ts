@@ -175,7 +175,7 @@ export class VollVoiceWidgetElement extends HTMLElement {
       callButtonLabel: this.getAttribute('call-button-label') || 'Falar',
       greeting:
         this.getAttribute('greeting') ||
-        'Olá! Sou a Vic, SDR da Voll Solutions. Como posso ajudar sua empresa hoje?',
+        'Oi, tudo bem? Aqui é da Voll Solutions. Trabalhamos com atendimento digital e automação. Como posso te ajudar?',
       position,
       offsetBottom: Number(this.getAttribute('offset-bottom') || 24),
       offsetSide: Number(this.getAttribute('offset-side') || 24),
@@ -188,6 +188,7 @@ export class VollVoiceWidgetElement extends HTMLElement {
       model: this.getAttribute('model') || undefined,
       promptId: this.getAttribute('prompt-id') || undefined,
       promptVersion: this.getAttribute('prompt-version') || undefined,
+      instructions: this.getAttribute('instructions') || undefined,
       showProviderBadge: this.getAttribute('show-provider-badge') !== 'false',
     };
   }
@@ -247,6 +248,24 @@ export class VollVoiceWidgetElement extends HTMLElement {
       onError: (msg: string) => {
         this.errorMessage = msg;
         this.render();
+      },
+      onToolAction: (action: 'transferHuman' | 'spam', reason?: string) => {
+        this.dispatchEvent(
+          new CustomEvent(`voll:${action}`, {
+            bubbles: true,
+            composed: true,
+            detail: { reason },
+          })
+        );
+        if (action === 'transferHuman') {
+          this.scheduleConfirmed = null;
+          this.view = 'schedule';
+          this.render();
+        } else if (action === 'spam') {
+          setTimeout(() => {
+            void this.endCall();
+          }, 4500);
+        }
       },
     };
 
