@@ -216,6 +216,7 @@ export class VollVoiceWidgetElement extends HTMLElement {
 
     this.errorMessage = '';
     this.isMuted = false;
+    this.transcripts = [];
     this.render();
 
     const cfg = this.getConfig();
@@ -297,6 +298,8 @@ export class VollVoiceWidgetElement extends HTMLElement {
     this.connectionState = 'idle';
     this.voiceMode = 'idle';
     this.isMuted = false;
+    this.transcripts = [];
+    this.errorMessage = '';
     this.stopCallTimer();
     this.view = 'launcher';
     this.render();
