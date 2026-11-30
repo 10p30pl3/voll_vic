@@ -18,7 +18,23 @@ export default async function handler(req, res) {
     const body = await readJsonBody(req);
     const model = body?.model || cfg.openai.model;
     const voice = body?.voice || cfg.openai.voice;
-    const instructions = body?.instructions || cfg.systemPrompt;
+    const promptId = body?.promptId || cfg.openai.promptId;
+    const promptVersion = body?.promptVersion || cfg.openai.promptVersion;
+
+    const session = {
+      type: 'realtime',
+      model,
+      audio: { output: { voice } },
+    };
+
+    if (promptId) {
+      session.prompt = promptVersion ? { id: promptId, version: promptVersion } : { id: promptId };
+      if (body?.instructions) {
+        session.instructions = body.instructions;
+      }
+    } else {
+      session.instructions = body?.instructions || cfg.systemPrompt;
+    }
 
     const response = await fetch('https://api.openai.com/v1/realtime/client_secrets', {
       method: 'POST',
@@ -26,14 +42,7 @@ export default async function handler(req, res) {
         Authorization: `Bearer ${cfg.openai.apiKey}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({
-        session: {
-          type: 'realtime',
-          model,
-          instructions,
-          audio: { output: { voice } },
-        },
-      }),
+      body: JSON.stringify({ session }),
     });
 
     if (!response.ok) {
@@ -60,6 +69,7 @@ export default async function handler(req, res) {
       callsUrl: 'https://api.openai.com/v1/realtime/calls',
       model,
       voice,
+      promptId: promptId || null,
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Erro ao gerar token OpenAI.';

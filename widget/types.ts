@@ -38,6 +38,8 @@ export interface WidgetConfig {
   agentId?: string;
   voice?: string;
   model?: string;
+  promptId?: string;
+  promptVersion?: string;
   showProviderBadge: boolean;
 }
 

@@ -7,6 +7,7 @@ export interface OpenAITokenResponse {
   callsUrl: string;
   model: string;
   voice: string;
+  promptId: string | null;
 }
 
 interface OpenAIClientSecretApiResponse {
@@ -22,6 +23,8 @@ export async function createOpenAIRealtimeToken(overrides?: {
   model?: string;
   voice?: string;
   instructions?: string;
+  promptId?: string;
+  promptVersion?: string;
 }): Promise<OpenAITokenResponse> {
   if (!config.openai.apiKey) {
     throw new Error('OPENAI_API_KEY não configurada no servidor.');
@@ -29,7 +32,27 @@ export async function createOpenAIRealtimeToken(overrides?: {
 
   const model = overrides?.model || config.openai.model;
   const voice = overrides?.voice || config.openai.voice;
-  const instructions = overrides?.instructions || config.systemPrompt;
+  const promptId = overrides?.promptId || config.openai.promptId;
+  const promptVersion = overrides?.promptVersion || config.openai.promptVersion;
+
+  const session: Record<string, unknown> = {
+    type: 'realtime',
+    model,
+    audio: {
+      output: {
+        voice,
+      },
+    },
+  };
+
+  if (promptId) {
+    session.prompt = promptVersion ? { id: promptId, version: promptVersion } : { id: promptId };
+    if (overrides?.instructions) {
+      session.instructions = overrides.instructions;
+    }
+  } else {
+    session.instructions = overrides?.instructions || config.systemPrompt;
+  }
 
   const response = await fetch('https://api.openai.com/v1/realtime/client_secrets', {
     method: 'POST',
@@ -37,18 +60,7 @@ export async function createOpenAIRealtimeToken(overrides?: {
       Authorization: `Bearer ${config.openai.apiKey}`,
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({
-      session: {
-        type: 'realtime',
-        model,
-        instructions,
-        audio: {
-          output: {
-            voice,
-          },
-        },
-      },
-    }),
+    body: JSON.stringify({ session }),
   });
 
   if (!response.ok) {
@@ -71,5 +83,6 @@ export async function createOpenAIRealtimeToken(overrides?: {
     callsUrl: 'https://api.openai.com/v1/realtime/calls',
     model,
     voice,
+    promptId: promptId || null,
   };
 }

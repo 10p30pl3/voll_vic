@@ -23,6 +23,8 @@ const SCRIPT_DATA_MAP: Record<string, string> = {
   agentId: 'agent-id',
   voice: 'voice',
   model: 'model',
+  promptId: 'prompt-id',
+  promptVersion: 'prompt-version',
   showProviderBadge: 'show-provider-badge',
 };
 

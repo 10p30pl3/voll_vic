@@ -72,12 +72,20 @@ app.options('/api/sts/*', corsMiddleware);
 app.post('/api/sts/openai/token', corsMiddleware, tokenRateLimiter, async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   try {
-    const { model, voice, instructions } = (req.body ?? {}) as {
+    const { model, voice, instructions, promptId, promptVersion } = (req.body ?? {}) as {
       model?: string;
       voice?: string;
       instructions?: string;
+      promptId?: string;
+      promptVersion?: string;
     };
-    const payload = await createOpenAIRealtimeToken({ model, voice, instructions });
+    const payload = await createOpenAIRealtimeToken({
+      model,
+      voice,
+      instructions,
+      promptId,
+      promptVersion,
+    });
     res.json(payload);
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Erro ao gerar token OpenAI.';

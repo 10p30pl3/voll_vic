@@ -36,6 +36,8 @@ export function getConfig() {
       apiKey: process.env.OPENAI_API_KEY?.trim() || '',
       model: process.env.OPENAI_REALTIME_MODEL?.trim() || 'gpt-realtime',
       voice: process.env.OPENAI_REALTIME_VOICE?.trim() || 'marin',
+      promptId: process.env.OPENAI_PROMPT_ID?.trim() || '',
+      promptVersion: process.env.OPENAI_PROMPT_VERSION?.trim() || '',
     },
     elevenlabs: {
       apiKey: process.env.ELEVENLABS_API_KEY?.trim() || '',

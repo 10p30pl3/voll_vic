@@ -15,5 +15,10 @@ export default function handler(req, res) {
       elevenlabs: Boolean(cfg.elevenlabs.apiKey && cfg.elevenlabs.agentId),
       inworld: Boolean(cfg.inworld.apiKey),
     },
+    openai: {
+      model: cfg.openai.model,
+      voice: cfg.openai.voice,
+      usingPromptTemplate: Boolean(cfg.openai.promptId),
+    },
   });
 }

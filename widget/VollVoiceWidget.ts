@@ -88,6 +88,8 @@ export class VollVoiceWidgetElement extends HTMLElement {
       'agent-id',
       'voice',
       'model',
+      'prompt-id',
+      'prompt-version',
       'show-provider-badge',
     ];
   }
@@ -184,6 +186,8 @@ export class VollVoiceWidgetElement extends HTMLElement {
       agentId: this.getAttribute('agent-id') || undefined,
       voice: this.getAttribute('voice') || undefined,
       model: this.getAttribute('model') || undefined,
+      promptId: this.getAttribute('prompt-id') || undefined,
+      promptVersion: this.getAttribute('prompt-version') || undefined,
       showProviderBadge: this.getAttribute('show-provider-badge') !== 'false',
     };
   }

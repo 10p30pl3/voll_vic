@@ -37,6 +37,8 @@ export class OpenAIRealtimeClient implements STSProviderClient {
         body: JSON.stringify({
           model: this.config.model || undefined,
           voice: this.config.voice || undefined,
+          promptId: this.config.promptId || undefined,
+          promptVersion: this.config.promptVersion || undefined,
         }),
       });
 
