@@ -8,7 +8,9 @@ let cachedRecord = null;
 let cachedAt = 0;
 
 export function isBlobConfigured() {
-  return Boolean(process.env.BLOB_READ_WRITE_TOKEN?.trim());
+  return Boolean(
+    process.env.BLOB_READ_WRITE_TOKEN?.trim() || process.env.BLOB_STORE_ID?.trim()
+  );
 }
 
 export function getDefaultPrompt() {
@@ -71,7 +73,7 @@ export async function loadStoredPrompt({ bypassCache = false } = {}) {
 
 export async function saveStoredPrompt(newPrompt) {
   if (!isBlobConfigured()) {
-    throw new Error('BLOB_READ_WRITE_TOKEN não configurada na Vercel.');
+    throw new Error('Vercel Blob não conectado (BLOB_STORE_ID ou BLOB_READ_WRITE_TOKEN ausente).');
   }
 
   const trimmed = String(newPrompt || '').trim();
