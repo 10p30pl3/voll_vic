@@ -301,20 +301,37 @@
         </p>
 
         <div class="controls">
+          <select id="providerSelect" title="Provedor STS">
+            <option value="openai">OpenAI Realtime</option>
+            <option value="elevenlabs">ElevenLabs</option>
+            <option value="inworld">Inworld AI</option>
+            <option value="demo">Modo Demo</option>
+          </select>
+
+          <select id="modelSelect" title="Modelo"></select>
+          <select id="voiceSelect" title="Voz"></select>
+
+          <input
+            id="agentIdInput"
+            type="text"
+            placeholder="ElevenLabs Agent ID (opcional)"
+            style="display: none"
+          />
+
           <input
             id="waNumberInput"
             type="text"
             value="551152823865"
             placeholder="WhatsApp (DDI+DDD+Número)"
           />
-          <select id="providerSelect">
-            <option value="openai">OpenAI Realtime</option>
-            <option value="elevenlabs">ElevenLabs</option>
-            <option value="inworld">Inworld AI</option>
-            <option value="demo">Modo Demo</option>
-          </select>
+
           <button type="button" class="btn" id="applyBtn">Aplicar no Widget</button>
         </div>
+
+        <p style="margin: 10px 0 0; font-size: 12.5px">
+          Troque provedor, modelo ou voz acima e clique em <strong>Aplicar no Widget</strong> —
+          vale imediatamente para a próxima chamada sem precisar alterar nada na Vercel.
+        </p>
 
         <div class="status-strip" id="statusStrip">
           <span class="chip">Verificando status do backend...</span>
@@ -769,15 +786,117 @@ INWORLD_PROMPT=</pre>
     <script>
       const waNumberInput = document.getElementById('waNumberInput');
       const providerSelect = document.getElementById('providerSelect');
+      const modelSelect = document.getElementById('modelSelect');
+      const voiceSelect = document.getElementById('voiceSelect');
+      const agentIdInput = document.getElementById('agentIdInput');
       const applyBtn = document.getElementById('applyBtn');
       const statusStrip = document.getElementById('statusStrip');
+
+      const PROVIDER_PRESETS = {
+        openai: {
+          models: [
+            { value: '', label: 'Modelo padrão (Vercel)' },
+            { value: 'gpt-realtime-2.1', label: 'gpt-realtime-2.1' },
+            { value: 'gpt-realtime', label: 'gpt-realtime' },
+            { value: 'gpt-realtime-mini', label: 'gpt-realtime-mini' },
+          ],
+          voices: [
+            { value: '', label: 'Voz padrão (Vercel)' },
+            { value: 'marin', label: 'marin (feminina)' },
+            { value: 'coral', label: 'coral (feminina)' },
+            { value: 'shimmer', label: 'shimmer (feminina)' },
+            { value: 'sage', label: 'sage (feminina)' },
+            { value: 'alloy', label: 'alloy (neutra)' },
+            { value: 'cedar', label: 'cedar (masculina)' },
+            { value: 'verse', label: 'verse (masculina)' },
+            { value: 'echo', label: 'echo (masculina)' },
+            { value: 'ash', label: 'ash (masculina)' },
+            { value: 'ballad', label: 'ballad' },
+          ],
+        },
+        inworld: {
+          models: [
+            { value: '', label: 'LLM padrão (Vercel)' },
+            { value: 'openai/gpt-4o-mini', label: 'openai/gpt-4o-mini' },
+            { value: 'openai/gpt-4.1-mini', label: 'openai/gpt-4.1-mini' },
+            { value: 'google/gemini-2.5-flash', label: 'google/gemini-2.5-flash' },
+          ],
+          voices: [
+            { value: '', label: 'Voz padrão (Vercel)' },
+            { value: 'Sarah', label: 'Sarah' },
+            { value: 'Ashley', label: 'Ashley' },
+            { value: 'Olivia', label: 'Olivia' },
+            { value: 'Clive', label: 'Clive' },
+            { value: 'Dennis', label: 'Dennis' },
+            { value: 'Alex', label: 'Alex' },
+          ],
+        },
+        elevenlabs: { models: [], voices: [] },
+        demo: { models: [], voices: [] },
+      };
+
+      function refreshProviderOptions() {
+        const prov = providerSelect.value;
+        const preset = PROVIDER_PRESETS[prov] || { models: [], voices: [] };
+
+        if (preset.models.length > 0) {
+          modelSelect.style.display = '';
+          modelSelect.innerHTML = preset.models
+            .map((m) => `<option value="${m.value}">${m.label}</option>`)
+            .join('');
+        } else {
+          modelSelect.style.display = 'none';
+          modelSelect.innerHTML = '';
+        }
+
+        if (preset.voices.length > 0) {
+          voiceSelect.style.display = '';
+          voiceSelect.innerHTML = preset.voices
+            .map((v) => `<option value="${v.value}">${v.label}</option>`)
+            .join('');
+        } else {
+          voiceSelect.style.display = 'none';
+          voiceSelect.innerHTML = '';
+        }
+
+        agentIdInput.style.display = prov === 'elevenlabs' ? '' : 'none';
+      }
+
+      providerSelect.addEventListener('change', refreshProviderOptions);
+      refreshProviderOptions();
 
       applyBtn.addEventListener('click', () => {
         const widget = document.querySelector('voll-voice-widget');
         if (!widget) return;
+
         widget.setAttribute('provider', providerSelect.value);
         widget.setAttribute('whatsapp-number', waNumberInput.value.replace(/\D/g, ''));
+
+        if (modelSelect.value) {
+          widget.setAttribute('model', modelSelect.value);
+        } else {
+          widget.removeAttribute('model');
+        }
+
+        if (voiceSelect.value) {
+          widget.setAttribute('voice', voiceSelect.value);
+        } else {
+          widget.removeAttribute('voice');
+        }
+
+        if (providerSelect.value === 'elevenlabs' && agentIdInput.value.trim()) {
+          widget.setAttribute('agent-id', agentIdInput.value.trim());
+        } else {
+          widget.removeAttribute('agent-id');
+        }
+
         widget.open('launcher');
+
+        const prev = applyBtn.textContent;
+        applyBtn.textContent = 'Aplicado! Clique em Falar';
+        setTimeout(() => {
+          applyBtn.textContent = prev;
+        }, 2000);
       });
 
       function wireCopy(btnId, preId) {
