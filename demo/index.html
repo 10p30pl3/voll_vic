@@ -326,7 +326,7 @@
           <div class="field-row">
             <div class="field">
               <label for="cfgTitle">Nome do Agente</label>
-              <input id="cfgTitle" type="text" value="Viny · IA de Voz" />
+              <input id="cfgTitle" type="text" value="Vic" />
             </div>
             <div class="field">
               <label for="cfgWhatsapp">WhatsApp da Voll (DDI+DDD+Número)</label>
@@ -375,8 +375,9 @@
     <voll-voice-widget
       id="liveWidget"
       provider="demo"
-      title="Viny · IA de Voz"
-      subtitle="SDR da Voll Solutions"
+      title="Vic"
+      subtitle="SDR da Voll"
+      call-button-label="Falar"
       whatsapp-number="551152823865"
       position="bottom-right"
       offset-bottom="24"
@@ -397,7 +398,7 @@
       let selectedProvider = 'demo';
 
       function sync() {
-        const title = cfgTitle.value.trim() || 'Viny · IA de Voz';
+        const title = cfgTitle.value.trim() || 'Vic';
         const wa = cfgWhatsapp.value.replace(/\D/g, '');
         const accent = cfgColor.value || '#e6274e';
         const position = cfgPosition.value;
@@ -417,7 +418,8 @@
           `  data-api-base="${prodBase}"\n` +
           `  data-provider="${embedProvider}"\n` +
           `  data-title="${title}"\n` +
-          `  data-subtitle="SDR da Voll Solutions"\n` +
+          `  data-subtitle="SDR da Voll"\n` +
+          `  data-call-button-label="Falar"\n` +
           `  data-whatsapp-number="${wa}"\n` +
           `  data-position="${position}"\n` +
           `  data-accent-color="${accent}"\n` +

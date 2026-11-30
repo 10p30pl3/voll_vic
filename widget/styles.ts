@@ -63,10 +63,11 @@ export const WIDGET_STYLES = `
 
 /* Avatar */
 .voll-avatar {
-  width: 48px;
-  height: 48px;
+  width: 50px;
+  height: 50px;
   border-radius: 999px;
-  background: #e0f2fe;
+  background: #ffffff;
+  border: 1px solid var(--voll-border);
   display: inline-flex;
   align-items: center;
   justify-content: center;

@@ -25,7 +25,7 @@ export class DemoRealtimeClient implements STSProviderClient {
 
     const greeting =
       this.config.greeting ||
-      'Olá! Eu sou a Viny, assistente de voz da Voll Solutions. Este é o modo demonstração — digite ou configure uma API key no .env para falar por voz real via WebRTC!';
+      'Olá! Eu sou a Vic, SDR da Voll Solutions. Este é o modo demonstração — digite ou configure uma API key na Vercel para falar por voz real via WebRTC!';
 
     this.streamReply(greeting);
 

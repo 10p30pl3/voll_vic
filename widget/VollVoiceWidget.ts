@@ -13,19 +13,7 @@ import { OpenAIRealtimeClient } from './providers/openai.js';
 import { ElevenLabsClient } from './providers/elevenlabs.js';
 import { InworldRealtimeClient } from './providers/inworld.js';
 import { DemoRealtimeClient } from './providers/demo.js';
-
-const VOLL_ROBOT_SVG = `<svg width="34" height="34" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <circle cx="32" cy="10" r="4" fill="#E6274E"/>
-  <rect x="30.5" y="13" width="3" height="5" rx="1.5" fill="#1E293B"/>
-  <rect x="10" y="25" width="6" height="14" rx="3" fill="#2563EB"/>
-  <rect x="48" y="25" width="6" height="14" rx="3" fill="#2563EB"/>
-  <rect x="15" y="18" width="34" height="28" rx="13" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.2"/>
-  <rect x="20" y="23" width="24" height="16" rx="8" fill="#0F172A"/>
-  <path d="M24.5 30.5C25.5 28.5 28.5 28.5 29.5 30.5" stroke="#38BDF8" stroke-width="2.6" stroke-linecap="round"/>
-  <path d="M34.5 30.5C35.5 28.5 38.5 28.5 39.5 30.5" stroke="#38BDF8" stroke-width="2.6" stroke-linecap="round"/>
-  <path d="M27.5 34.5C29.5 36.8 34.5 36.8 36.5 34.5" stroke="#38BDF8" stroke-width="2.4" stroke-linecap="round"/>
-  <path d="M22 52C22 48.5 26.5 47 32 47C37.5 47 42 48.5 42 52" fill="#1E3A8A"/>
-</svg>`;
+import { VIC_AVATAR_DATA_URL } from './vicAvatarData.js';
 
 const PHONE_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`;
 
@@ -168,7 +156,7 @@ export class VollVoiceWidgetElement extends HTMLElement {
     const position =
       this.getAttribute('position') === 'bottom-left' ? 'bottom-left' : 'bottom-right';
 
-    const title = this.getAttribute('title') || 'Viny · IA de Voz';
+    const title = this.getAttribute('title') || 'Vic';
     const rawWa = this.getAttribute('whatsapp-number');
     // Default to Voll Solutions official number unless explicitly set to empty string
     const whatsappNumber = rawWa === null ? '551152823865' : rawWa.replace(/\D/g, '');
@@ -177,11 +165,11 @@ export class VollVoiceWidgetElement extends HTMLElement {
       apiBase: (this.getAttribute('api-base') || window.location.origin).replace(/\/+$/, ''),
       provider,
       title,
-      subtitle: this.getAttribute('subtitle') || 'SDR da Voll Solutions',
-      callButtonLabel: this.getAttribute('call-button-label') || `Falar com ${title}`,
+      subtitle: this.getAttribute('subtitle') || 'SDR da Voll',
+      callButtonLabel: this.getAttribute('call-button-label') || 'Falar',
       greeting:
         this.getAttribute('greeting') ||
-        'Olá! Sou a Viny, assistente de voz da Voll Solutions. Como posso ajudar sua empresa hoje?',
+        'Olá! Sou a Vic, SDR da Voll Solutions. Como posso ajudar sua empresa hoje?',
       position,
       offsetBottom: Number(this.getAttribute('offset-bottom') || 24),
       offsetSide: Number(this.getAttribute('offset-side') || 24),
@@ -297,10 +285,8 @@ export class VollVoiceWidgetElement extends HTMLElement {
   private avatarHtml(small = false): string {
     const cfg = this.getConfig();
     const cls = small ? 'voll-avatar sm' : 'voll-avatar';
-    if (cfg.logoUrl) {
-      return `<div class="${cls}"><img src="${this.escapeAttr(cfg.logoUrl)}" alt="Voll Solutions" /></div>`;
-    }
-    return `<div class="${cls}" aria-hidden="true">${VOLL_ROBOT_SVG}</div>`;
+    const src = cfg.logoUrl || VIC_AVATAR_DATA_URL;
+    return `<div class="${cls}"><img src="${this.escapeAttr(src)}" alt="${this.escapeAttr(cfg.title)} · Voll Solutions" /></div>`;
   }
 
   private escapeHtml(str: string): string {
@@ -855,7 +841,7 @@ export class VollVoiceWidgetElement extends HTMLElement {
 
       const roleEl = document.createElement('span');
       roleEl.className = 'voll-msg-role';
-      roleEl.textContent = entry.role === 'user' ? 'Você' : 'Viny · Voll';
+      roleEl.textContent = entry.role === 'user' ? 'Você' : 'Vic · Voll';
 
       const textEl = document.createElement('span');
       textEl.textContent = entry.text;
