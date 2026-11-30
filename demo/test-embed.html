@@ -919,6 +919,7 @@ INWORLD_PROMPT=</pre>
         }
 
         widget.open('launcher');
+        renderStatusStrip();
 
         const prev = applyBtn.textContent;
         applyBtn.textContent = 'Aplicado! Clique em Falar';
@@ -1130,20 +1131,75 @@ INWORLD_PROMPT=</pre>
         }, 1800);
       });
 
+      let lastServerStatus = null;
+
+      function renderStatusStrip() {
+        if (!lastServerStatus) return;
+        const widget = document.querySelector('voll-voice-widget');
+        const activeProvider = (widget?.getAttribute('provider') || providerSelect.value || 'openai').toLowerCase();
+        const activeModel = widget?.getAttribute('model') || '';
+
+        const p = lastServerStatus.providers || {};
+        const oai = lastServerStatus.openai || {};
+        const inw = lastServerStatus.inworld || {};
+
+        const items = [
+          {
+            id: 'openai',
+            configured: Boolean(p.openai),
+            name: 'OpenAI',
+            detail: activeProvider === 'openai' && activeModel
+              ? activeModel
+              : oai.model || 'gpt-realtime-2.1',
+          },
+          {
+            id: 'elevenlabs',
+            configured: Boolean(p.elevenlabs),
+            name: 'ElevenLabs',
+            detail: '',
+          },
+          {
+            id: 'inworld',
+            configured: Boolean(p.inworld),
+            name: 'Inworld AI',
+            detail: activeProvider === 'inworld' && activeModel
+              ? activeModel
+              : inw.llmModel || 'openai/gpt-4o-mini',
+          },
+        ];
+
+        const chips = items.map((item) => {
+          const isCurrent = activeProvider === item.id;
+          const isActiveNow = isCurrent && item.configured;
+          const suffix = item.detail ? ` (${item.detail})` : '';
+
+          if (isActiveNow) {
+            return `<span class="chip ok">● ${item.name}: Ativo agora${suffix}</span>`;
+          }
+          if (isCurrent && !item.configured) {
+            return `<span class="chip">${item.name}: Selecionado (sem chave)</span>`;
+          }
+          if (item.configured) {
+            return `<span class="chip">${item.name}: Configurado${suffix}</span>`;
+          }
+          return `<span class="chip">${item.name}: Sem chave</span>`;
+        });
+
+        if (activeProvider === 'demo') {
+          chips.unshift('<span class="chip ok">● Modo Demo: Ativo agora</span>');
+        }
+
+        statusStrip.innerHTML = chips.join('');
+      }
+
       fetch('/api/sts/status')
         .then((r) => r.json())
         .then((data) => {
-          const p = data.providers || {};
-          const oai = data.openai || {};
-          const inw = data.inworld || {};
-          statusStrip.innerHTML = [
-            `<span class="chip ${p.openai ? 'ok' : ''}">OpenAI: ${p.openai ? `Ativo (${oai.model || 'gpt-realtime'}${oai.usingPromptTemplate ? ' · Prompt ID' : ''})` : 'Sem chave'}</span>`,
-            `<span class="chip ${p.elevenlabs ? 'ok' : ''}">ElevenLabs: ${p.elevenlabs ? 'Ativo' : 'Sem chave'}</span>`,
-            `<span class="chip ${p.inworld ? 'ok' : ''}">Inworld AI: ${p.inworld ? `Ativo (${inw.llmModel || 'gpt-4o-mini'})` : 'Sem chave'}</span>`,
-          ].join('');
+          lastServerStatus = data;
+          renderStatusStrip();
         })
         .catch(() => {
-          statusStrip.innerHTML = '<span class="chip">Status do backend indisponível</span>';
+          statusStrip.innerHTML = '<span class="chip">Status indisponível</span>';
         });
     </script>
   </body>
