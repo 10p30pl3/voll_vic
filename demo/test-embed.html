@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Teste de Integração · Voll Solutions Voice Widget</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: #f8fafc;
+        color: #0f172a;
+        line-height: 1.6;
+      }
+      header {
+        background: #ffffff;
+        border-bottom: 1px solid #e2e8f0;
+        padding: 16px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .logo {
+        font-weight: 800;
+        font-size: 18px;
+        color: #0b63f6;
+      }
+      main {
+        max-width: 780px;
+        margin: 48px auto;
+        padding: 0 24px;
+      }
+      .card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 28px;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      }
+      h1 {
+        margin: 0 0 10px;
+        font-size: 28px;
+        letter-spacing: -0.02em;
+      }
+      p {
+        color: #475569;
+        margin: 0 0 20px;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 20px;
+      }
+      select,
+      input {
+        height: 40px;
+        padding: 0 12px;
+        border-radius: 10px;
+        border: 1px solid #cbd5e1;
+        font-size: 14px;
+        font-family: inherit;
+      }
+      input {
+        flex: 1;
+        min-width: 240px;
+      }
+      button {
+        height: 40px;
+        padding: 0 18px;
+        border-radius: 10px;
+        border: none;
+        background: #0b63f6;
+        color: #ffffff;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #0952cc;
+      }
+      .hint {
+        margin-top: 16px;
+        font-size: 13px;
+        color: #64748b;
+      }
+      code {
+        background: #f1f5f9;
+        padding: 2px 6px;
+        border-radius: 6px;
+        font-size: 12.5px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <span class="logo">Voll Solutions (Página de Teste)</span>
+      <span style="font-size: 13px; color: #64748b">Simulação de embed externo</span>
+    </header>
+
+    <main>
+      <div class="card">
+        <h1>Teste do Widget de Voz STS</h1>
+        <p>
+          Esta página simula um site externo (como <code>vollsolutions.com.br</code>) carregando o
+          widget via tag <code>&lt;script&gt;</code>. O botão flutuante aparece no canto inferior
+          direito.
+        </p>
+
+        <div class="controls">
+          <input
+            id="apiBaseInput"
+            type="url"
+            placeholder="URL do seu deploy na Vercel (ex: https://voll-vic.vercel.app)"
+          />
+          <select id="providerSelect">
+            <option value="openai">OpenAI Realtime</option>
+            <option value="elevenlabs">ElevenLabs</option>
+            <option value="inworld">Inworld AI</option>
+            <option value="demo">Modo Demo</option>
+          </select>
+          <button type="button" id="applyBtn">Aplicar e Abrir Widget</button>
+        </div>
+
+        <p class="hint">
+          Importante: navegadores exigem <strong>HTTPS</strong> ou <strong>localhost</strong> para
+          liberar o microfone no WebRTC.
+        </p>
+      </div>
+    </main>
+
+    <!--
+      Em produção no vollsolutions.com.br, troque o src e data-api-base
+      pela URL do seu projeto na Vercel:
+      src="https://SEU-PROJETO.vercel.app/widget/voll-voice-widget.js"
+      data-api-base="https://SEU-PROJETO.vercel.app"
+    -->
+    <script
+      src="/widget/voll-voice-widget.js"
+      data-provider="openai"
+      data-title="Fale com a Viny"
+      data-subtitle="IA de Voz · Voll Solutions"
+      data-position="bottom-right"
+      data-offset-bottom="24"
+      data-accent-color="#0b63f6"
+      defer
+    ></script>
+
+    <script>
+      const apiBaseInput = document.getElementById('apiBaseInput');
+      const providerSelect = document.getElementById('providerSelect');
+      const applyBtn = document.getElementById('applyBtn');
+
+      apiBaseInput.value = window.location.origin;
+
+      applyBtn.addEventListener('click', () => {
+        const widget = document.querySelector('voll-voice-widget');
+        if (!widget) return;
+
+        const base = apiBaseInput.value.trim().replace(/\/+$/, '');
+        if (base) {
+          widget.setAttribute('api-base', base);
+        }
+        widget.setAttribute('provider', providerSelect.value);
+        widget.open();
+      });
+    </script>
+  </body>
+</html>
