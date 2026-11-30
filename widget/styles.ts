@@ -90,16 +90,16 @@ export const WIDGET_STYLES = `
    VIEW 1: LAUNCHER CARD (Falar + WhatsApp)
    ========================================================================= */
 .voll-launcher-card {
-  padding: 18px;
+  padding: 15px 16px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
 }
 
 .voll-launcher-head {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 11px;
 }
 
 .voll-launcher-meta {
@@ -109,7 +109,7 @@ export const WIDGET_STYLES = `
 
 .voll-launcher-title {
   margin: 0;
-  font-size: 16.5px;
+  font-size: 15.5px;
   font-weight: 800;
   color: var(--voll-text);
   letter-spacing: -0.02em;
@@ -119,8 +119,8 @@ export const WIDGET_STYLES = `
 }
 
 .voll-launcher-sub {
-  margin: 2px 0 0;
-  font-size: 13px;
+  margin: 1px 0 0;
+  font-size: 12.5px;
   color: var(--voll-text-muted);
   display: flex;
   align-items: center;
@@ -130,27 +130,30 @@ export const WIDGET_STYLES = `
 .voll-launcher-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 8px;
 }
 
-.voll-cta-voice {
-  min-height: 76px;
-  padding: 12px 14px;
-  border: none;
-  border-radius: 16px;
-  background: var(--voll-accent);
-  color: #ffffff;
+.voll-cta-voice,
+.voll-cta-whatsapp {
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
   font-family: var(--voll-font);
   font-size: 14px;
   font-weight: 700;
-  line-height: 1.25;
+  line-height: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  text-align: center;
   cursor: pointer;
-  transition: background-color 150ms ease, transform 150ms ease;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+
+.voll-cta-voice {
+  border: 1.5px solid transparent;
+  background: var(--voll-accent);
+  color: #ffffff;
 }
 
 .voll-cta-voice:hover {
@@ -159,21 +162,9 @@ export const WIDGET_STYLES = `
 }
 
 .voll-cta-whatsapp {
-  min-height: 76px;
-  padding: 12px 14px;
   border: 1.5px solid var(--voll-border);
-  border-radius: 16px;
   background: var(--voll-card);
   color: var(--voll-text);
-  font-family: var(--voll-font);
-  font-size: 14.5px;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  cursor: pointer;
-  transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease;
 }
 
 .voll-cta-whatsapp:hover {
@@ -626,14 +617,14 @@ export const WIDGET_STYLES = `
 }
 
 .voll-submit-whatsapp {
-  height: 48px;
+  height: 44px;
   margin-top: 4px;
   border: none;
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--voll-whatsapp);
   color: #ffffff;
   font-family: var(--voll-font);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
@@ -648,14 +639,14 @@ export const WIDGET_STYLES = `
 }
 
 .voll-submit-accent {
-  height: 48px;
+  height: 44px;
   margin-top: 4px;
   border: none;
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--voll-accent);
   color: #ffffff;
   font-family: var(--voll-font);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
