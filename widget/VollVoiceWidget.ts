@@ -173,9 +173,7 @@ export class VollVoiceWidgetElement extends HTMLElement {
       title,
       subtitle: this.getAttribute('subtitle') || 'SDR da Voll',
       callButtonLabel: this.getAttribute('call-button-label') || 'Falar',
-      greeting:
-        this.getAttribute('greeting') ||
-        'Oi, tudo bem? Aqui é da Voll Solutions. Trabalhamos com atendimento digital e automação. Como posso te ajudar?',
+      greeting: this.getAttribute('greeting') || '',
       position,
       offsetBottom: Number(this.getAttribute('offset-bottom') || 24),
       offsetSide: Number(this.getAttribute('offset-side') || 24),

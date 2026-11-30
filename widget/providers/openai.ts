@@ -114,7 +114,7 @@ export class OpenAIRealtimeClient implements STSProviderClient {
           })
         );
 
-        // Prompt the assistant to greet the visitor naturally
+        // Trigger opening greeting controlled by session.instructions (unless data-greeting is explicitly set)
         if (this.config.greeting) {
           dc.send(
             JSON.stringify({
@@ -124,6 +124,8 @@ export class OpenAIRealtimeClient implements STSProviderClient {
               },
             })
           );
+        } else {
+          dc.send(JSON.stringify({ type: 'response.create' }));
         }
       };
 

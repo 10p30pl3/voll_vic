@@ -143,8 +143,8 @@ export class InworldRealtimeClient implements STSProviderClient {
               },
             })
           );
-          dc.send(JSON.stringify({ type: 'response.create' }));
         }
+        dc.send(JSON.stringify({ type: 'response.create' }));
       };
 
       dc.onmessage = (event) => {
